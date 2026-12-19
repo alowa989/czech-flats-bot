@@ -5,7 +5,7 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 SEEN_FILE = "seen.json"
 MIN_PRICE = 200_000
-MAX_PRICE = 3_000_000
+MAX_PRICE = int(os.environ.get("MAX_PRICE", "6000000"))
 
 LOCATIONS = [
     {"name": "Praha", "idnes": "praha"},
@@ -224,11 +224,12 @@ def main():
 
     now = datetime.datetime.utcnow() + datetime.timedelta(hours=2)
     date_str = now.strftime("%d.%m.%Y")
+    limit_str = f"{MAX_PRICE/1_000_000:g} млн Kč"
 
     if not new_items:
-        msg = f"<b>Щоденний звіт ({date_str})</b>\nНових оголошень не знайдено.\n\n<i>Діагностика:</i>\n" + "\n".join(debug[:15])
+        msg = f"<b>Щоденний звіт ({date_str})</b>\nНових оголошень до {limit_str} не знайдено.\n\n<i>Діагностика:</i>\n" + "\n".join(debug[:15])
     else:
-        lines = [f"<b>Щоденний звіт: квартири до 3 млн Kč ({date_str})</b>", ""]
+        lines = [f"<b>Щоденний звіт: квартири до {limit_str} ({date_str})</b>", ""]
         for i, item in enumerate(new_items[:25], 1):
             title = (item.get("title") or "").replace("<", "&lt;").replace(">", "&gt;")
             desc = (item.get("desc") or "")[:160].replace("<", "&lt;").replace(">", "&gt;")
