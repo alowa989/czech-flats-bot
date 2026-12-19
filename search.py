@@ -1,5 +1,6 @@
 import os, json, re, time, datetime, html, hashlib, requests, urllib.parse
 from bs4 import BeautifulSoup
+from concurrent.futures import ThreadPoolExecutor
 
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -20,19 +21,38 @@ LOCATIONS = [
 ]
 
 BAD_WORDS = [
-    "suterén", "suterenní", "podzemní podlaží", "podzemni podlazi", "1. pp", "1.pp",
-    "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
-    "ateliér", "atelier", "bez oken", "bez denního světla", "tmavá", "tmava",
-    "garáž", "garaz", "sklad", "kancelář", "kancelar",
+    "suterén", "suterenní", "podzemní", "podzemni", "podzemní podlaží", "podzemni podlazi",
+    "1. pp", "1.pp", "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
+    "atypick", "atypický", "atypicke", "atypická",
+    "ateliér", "atelier", "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
+    "tmavá", "tmava", "garáž", "garaz", "sklad", "kancelář", "kancelar",
     "pronájem", "pronajem", "nájem", "najem", "rent",
-    "družstevní", "družstevni", "družstvo", "podíl", "podil"
+    "družstevní", "družstevni", "družstvo", "kooperativ", "podíl", "podil",
+    "dražba", "aukce", "předprodej", "predprodej", "projekt", "výstavba", "vystavba",
+    "developer", "developerský"
+]
+
+# Слова, які означають агентство/комісію/неособисту власність на детальній сторінці
+DETAIL_BAD_PHRASES = [
+    "1. podzemní podlaží", "1. podzemni podlazi", "v podzemním podlaží",
+    "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu",
+    "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
+    "atypick", "nebytový prostor", "nebytovy prostor",
+    "družstevní", "družstevni", "družstvo", "kooperativ",
+    "projekt", "předprodej", "predprodej", "výstavba", "vystavba",
+    "realitní kancelář", "realitni kancelar", "makléř", "makler",
+    "provize", "komise", "včetně provize", "vcetne provize",
+    "včetně dph", "vcetne dph", "investiční", "investicni",
+    "s.r.o.", "s.r.o", " a.s.", "a.s.", "m&m reality", "remax", "re/max",
+    "century 21", "keller williams", "engel & völkers", "coldwell", "hvb"
 ]
 
 AGENCY_WORDS = [
     "reality", "realitní", "realitni", "realitka", "makléř", "makler",
     "s.r.o", "a.s.", "century 21", "remax", "re/max", "keller williams",
     "engel & völkers", "coldwell", "m&m", "mmsreality", "bezrealitky",
-    "rk ", "real estate", "investiční", "investicni"
+    "rk ", "real estate", "investiční", "investicni", "provize", "komise",
+    "developer", "hvb"
 ]
 
 HEADERS = {
@@ -77,7 +97,17 @@ def is_flat(title, desc):
     t = f"{title} {desc}".lower()
     if "nebyt" in t or "pronájem" in t or "pronajem" in t or "nájem" in t or "najem" in t:
         return False
-    return bool(re.search(r"\b(byt|bytu|byty|bytem)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))
+    if not (bool(re.search(r"\b(byt|bytu|byty|bytem)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))):
+        return False
+    area_matches = re.findall(r"(\d+[\.,]?\d*)\s*m(?:2|²)", t)
+    for a in area_matches:
+        try:
+            val = float(a.replace(",", "."))
+            if val < 15:
+                return False
+        except Exception:
+            pass
+    return True
 
 def parse_price(text):
     if not text:
@@ -110,6 +140,28 @@ def fetch_url(url, params=None, via_proxy=True, timeout=25):
         return requests.get(target, headers=HEADERS, timeout=timeout)
     return requests.get(url, headers=HEADERS, timeout=timeout)
 
+def is_bad_idnes_detail(url):
+    """
+    Перевіряє детальну сторінку iDNES:
+    - чи це особиста власність (osobní), а не кооператив/проект;
+    - чи немає агенції/комісії;
+    - чи є житловою з вікнами.
+    """
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=12)
+        if r.status_code != 200:
+            return False
+        soup = BeautifulSoup(r.text, "html.parser")
+        txt = soup.get_text(" ", strip=True).lower()
+        for ph in DETAIL_BAD_PHRASES:
+            if ph in txt:
+                return True
+        # Якщо немає "osobní vlastnictví" і немає "družstevní" — залишаємо, але краще перевірити наявність "osobní"
+        # Якщо є "kooperativ" — вже в DETAIL_BAD_PHRASES
+        return False
+    except Exception:
+        return False
+
 def find_adverts(obj, found):
     if isinstance(obj, dict):
         url = obj.get("uri") or obj.get("url") or obj.get("webUrl")
@@ -127,6 +179,7 @@ def find_adverts(obj, found):
 
 def fetch_idnes(debug, max_price):
     results = []
+    candidates = []
     for loc in LOCATIONS:
         url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
         try:
@@ -149,45 +202,111 @@ def fetch_idnes(debug, max_price):
                 price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
                 desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
                 desc = desc_el.get_text(" ", strip=True) if desc_el else ""
-                add_item(results, "iDNES", loc["name"], title, desc, price, href, "", max_price)
+
+                text_check = f"{title} {desc}".lower()
+                if is_bad(text_check) or is_agency(text_check) or not is_flat(title, desc):
+                    continue
+                candidates.append((loc["name"], title, desc, price, href))
         except Exception as e:
             debug.append(f"iDNES error {loc['name']}: {e}")
+
+    def check_one(cand):
+        loc_name, title, desc, price, href = cand
+        if is_bad_idnes_detail(href):
+            debug.append(f"iDNES skip (agency/coop/project): {href[-45:]}")
+            return None
+        return (loc_name, title, desc, price, href)
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        checked = list(ex.map(check_one, candidates))
+
+    for item in checked:
+        if not item:
+            continue
+        loc_name, title, desc, price, href = item
+        add_item(results, "iDNES", loc_name, title, desc, price, href, "", max_price)
     return results
 
 def fetch_bezrealitky(debug, max_price):
+    """Парсинг Bezrealitky через HTML-посилання (приватні власники)."""
     results = []
     for loc in LOCATIONS:
         url = "https://www.bezrealitky.cz/vyhledat"
-        params = {
-            "offerType": "PRODEJ", "estateType": "BYT",
-            "priceTo": max_price, "region": loc["name"], "distance": 10
-        }
+        params = {"offerType": "PRODEJ", "estateType": "BYT", "priceTo": max_price}
         try:
             r = fetch_url(url, params, via_proxy=True)
             debug.append(f"Bezrealitky {loc['name']}: HTTP {r.status_code}")
             if r.status_code != 200:
                 continue
             soup = BeautifulSoup(r.text, "html.parser")
-            script = soup.find("script", id="__NEXT_DATA__")
-            if not script:
-                debug.append(f"Bezrealitky {loc['name']}: 0")
-                continue
-            data = json.loads(script.string)
+            # 1. Спроба через __NEXT_DATA__
             adverts = []
-            find_adverts(data, adverts)
-            debug.append(f"Bezrealitky {loc['name']}: {len(adverts)}")
-            for ad in adverts:
-                user = ad.get("user") or ad.get("owner") or {}
-                if user.get("company") or ad.get("broker"):
-                    continue
-                href = ad.get("uri") or ad.get("url") or ""
-                if href.startswith("/"):
-                    href = "https://www.bezrealitky.cz" + href
-                price = ad.get("price") or (ad.get("priceInfo") or {}).get("amount") or 0
-                add_item(results, "Bezrealitky", loc["name"], ad.get("title") or ad.get("name") or "",
-                         ad.get("description") or "", price, href, user.get("name", ""), max_price)
+            script = soup.find("script", id="__NEXT_DATA__")
+            if script:
+                try:
+                    data = json.loads(script.string)
+                    find_adverts(data, adverts)
+                except Exception:
+                    pass
+            debug.append(f"Bezrealitky {loc['name']} NEXT: {len(adverts)}")
+
+            # 2. Якщо NEXT порожній — парсимо HTML-посилання
+            if not adverts:
+                links = soup.select('a[href*="/nemovitosti/"]')
+                seen_hrefs = set()
+                for a in links:
+                    href = a.get("href", "")
+                    if not href or href in seen_hrefs:
+                        continue
+                    seen_hrefs.add(href)
+                    if not href.startswith("http"):
+                        href = "https://www.bezrealitky.cz" + href
+                    card_text = a.get_text(" ", strip=True)
+                    # Піднімаємось до батьківського блоку для ціни
+                    parent = a.find_parent(["article", "div", "li"]) or a
+                    parent_text = parent.get_text(" ", strip=True)
+                    price = parse_price(parent_text) or parse_price(card_text)
+                    if price == 0:
+                        continue
+                    if loc["name"].lower() not in parent_text.lower() and loc["name"].lower() not in card_text.lower():
+                        continue
+                    add_item(results, "Bezrealitky", loc["name"], card_text, parent_text[:300], price, href, "", max_price)
+                debug.append(f"Bezrealitky {loc['name']} HTML links: {len(seen_hrefs)}")
         except Exception as e:
             debug.append(f"Bezrealitky error {loc['name']}: {e}")
+    return results
+
+def fetch_domonaut(debug, max_price):
+    """Domonaut.cz — портал переважно приватних власників (без агенцій)."""
+    results = []
+    for loc in LOCATIONS:
+        url = "https://domonaut.cz/prodej/byty/"
+        params = {"location": loc["name"], "price_max": max_price}
+        try:
+            r = fetch_url(url, params, via_proxy=False)
+            debug.append(f"Domonaut {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200:
+                r = fetch_url(url, params, via_proxy=True)
+                debug.append(f"Domonaut proxy {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".inzerat") or soup.select(".property") or soup.select("article")
+            debug.append(f"Domonaut {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a:
+                    continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"):
+                    href = "https://domonaut.cz" + href
+                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                desc = card.get_text(" ", strip=True)
+                add_item(results, "Domonaut", loc["name"], title, desc, price, href, "", max_price)
+        except Exception as e:
+            debug.append(f"Domonaut error {loc['name']}: {e}")
     return results
 
 def fetch_bazos(debug, max_price):
@@ -225,14 +344,24 @@ def fetch_bazos(debug, max_price):
 def fetch_sreality(debug, max_price):
     results = []
     for loc in LOCATIONS:
-        url = "https://www.sreality.cz/api/cs/v2/estates"
-        params = {
-            "category_main_cb": 1, "category_type_cb": 1,
-            "price_max": max_price, "locality": loc["sreality"],
-            "locality_distance": 10, "per_page": 60, "page": 1
-        }
+        # Спочатку отримуємо ID локації через API (проксі)
         try:
-            r = fetch_url(url, params, via_proxy=True)
+            r_loc = fetch_url("https://www.sreality.cz/api/cs/v2/localities",
+                              {"phrase": loc["sreality"]}, via_proxy=True)
+            debug.append(f"Sreality localities {loc['name']}: HTTP {r_loc.status_code}")
+            if r_loc.status_code != 200:
+                continue
+            locs = r_loc.json().get("_embedded", {}).get("localities", [])
+            if not locs:
+                continue
+            entity_id = locs[0].get("id")
+            params = {
+                "category_main_cb": 1, "category_type_cb": 1,
+                "price_max": max_price, "locality_entity_id": entity_id,
+                "locality_distance": 10, "ownership": 1,  # ownership=1 (osobní)
+                "per_page": 60, "page": 1
+            }
+            r = fetch_url("https://www.sreality.cz/api/cs/v2/estates", params, via_proxy=True)
             debug.append(f"Sreality {loc['name']}: HTTP {r.status_code}")
             if r.status_code != 200:
                 continue
@@ -254,10 +383,7 @@ def fetch_sreality(debug, max_price):
 def send_telegram(text, reply_markup=None):
     if not TG_TOKEN or not TG_CHAT_ID:
         return False
-    payload = {
-        "chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML",
-        "disable_web_page_preview": True
-    }
+    payload = {"chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
     if reply_markup:
         payload["reply_markup"] = reply_markup
     r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=payload, timeout=20)
@@ -317,7 +443,7 @@ def main():
 
     seen = load_seen()
     all_items = []
-    for fn in [fetch_idnes, fetch_bezrealitky, fetch_bazos, fetch_sreality]:
+    for fn in [fetch_idnes, fetch_bezrealitky, fetch_domonaut, fetch_bazos, fetch_sreality]:
         all_items.extend(fn(debug, max_price))
 
     filtered = []
@@ -340,24 +466,21 @@ def main():
     date_str = now.strftime("%d.%m.%Y %H:%M")
     limit_str = f"{max_price/1_000_000:g} млн Kč"
 
-    save_json(LATEST_FILE, {
-        "updated": date_str, "max_price": max_price, "items": filtered
-    })
+    save_json(LATEST_FILE, {"updated": date_str, "max_price": max_price, "items": filtered})
 
     if not filtered:
         if TRIGGER_EVENT == "schedule" and SEARCH_MODE != "all":
             print("No new items (schedule). Silent.")
             return
         msg = (f"<b>Звіт ({date_str})</b>\n"
-               f"Нових оголошень до {limit_str} не знайдено.\n\n"
+               f"Нових приватних оголошень (особиста власність) до {limit_str} не знайдено.\n\n"
                f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:14])))
         send_telegram(msg)
     else:
         text, kb = build_page_text(filtered, 1, 3, max_price)
-        header = f"<b>Квартири до {limit_str} ({date_str})</b>\n"
+        header = f"<b>Приватні квартири (особиста власність) до {limit_str} ({date_str})</b>\n"
         full = header + text
         if len(full) > 4000:
-            # Якщо 30 шт не влазять — ріжемо на частини
             lines = full.split("\n")
             part = ""
             parts = []
