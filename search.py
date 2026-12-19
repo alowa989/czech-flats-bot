@@ -103,10 +103,7 @@ def fetch_bezrealitky(debug):
     query = """
     query SearchAdverts($input: AdvertSearchInput!) {
       searchAdverts(input: $input) {
-        adverts {
-          id title price url description
-          user { name company }
-        }
+        adverts { id title price url description user { name company } }
       }
     }
     """
@@ -204,7 +201,7 @@ def fetch_realingo(debug):
             debug.append(f"Realingo error {loc['name']}: {e}")
     return results
 
-def send_telegram(text):
+def send_telegram_chunk(text):
     if not TG_TOKEN or not TG_CHAT_ID:
         print("Missing TG_TOKEN or TG_CHAT_ID")
         return
@@ -212,6 +209,25 @@ def send_telegram(text):
         "chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True
     }, timeout=20)
     print("Telegram status:", r.status_code, r.text[:300])
+
+def send_telegram_long(full_text):
+    # Розбиваємо на шматки до 3800 символів
+    MAX_LEN = 3800
+    parts = []
+    current = ""
+    for block in full_text.split("\n\n"):
+        if len(current) + len(block) + 2 > MAX_LEN:
+            if current:
+                parts.append(current.strip())
+            current = block
+        else:
+            current = (current + "\n\n" + block).strip() if current else block
+    if current:
+        parts.append(current.strip())
+    for idx, part in enumerate(parts, 1):
+        if len(parts) > 1:
+            part = f"<i>(частина {idx}/{len(parts)})</i>\n\n" + part
+        send_telegram_chunk(part)
 
 def main():
     debug = []
@@ -239,21 +255,23 @@ def main():
             f"Нових оголошень до {limit_str} не знайдено.\n\n"
             f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:12]))
         )
+        send_telegram_long(msg)
     else:
-        lines = [f"<b>Щоденний звіт: квартири до {limit_str} ({date_str})</b>", ""]
+        header = f"<b>Щоденний звіт: квартири до {limit_str} ({date_str})</b>\nЗнайдено нових: {len(new_items)}"
+        blocks = [header]
         for i, item in enumerate(new_items[:25], 1):
             title = html.escape(item.get("title") or "")
             desc = html.escape((item.get("desc") or "")[:160])
-            lines.append(
+            url = html.escape(item.get("url") or "")
+            blocks.append(
                 f"{i}. <b>{html.escape(item['city'])}</b> — {title}\n"
                 f"Ціна: <b>{item['price_kc']} Kč</b>\n"
                 f"Джерело: {item['source']}\n"
                 f"{desc}\n"
-                f"🔗 {item['url']}\n"
+                f"🔗 {url}"
             )
-        msg = "\n".join(lines)
+        send_telegram_long("\n\n".join(blocks))
 
-    send_telegram(msg)
     save_seen(seen)
     print("DEBUG:", debug)
     print(f"Done. New items: {len(new_items)}")
