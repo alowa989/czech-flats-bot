@@ -8,19 +8,24 @@ SEEN_FILE = "seen.json"
 LATEST_FILE = "latest.json"
 CONFIG_FILE = "config.json"
 PAGE_SIZE = 30
-MIN_AREA = 20  # м² — усе менше відсікаємо
+MIN_PRICE = 200_000
+MIN_AREA = 20  # м² — все менше відсікаємо
 
-PROXY_PREFIX = os.environ.get("PROXY_URL", "https://czech-flats-webhook.alowalar3.workers.dev/proxy?url=")
+PROXY_PREFIX = os.environ.get(
+    "PROXY_URL",
+    "https://czech-flats-webhook.alowalar3.workers.dev/proxy?url="
+)
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "check").lower().strip()
 TRIGGER_EVENT = os.environ.get("TRIGGER_EVENT", "manual").lower().strip()
 MAX_PRICE_OVERRIDE = os.environ.get("MAX_PRICE_OVERRIDE", "").strip()
 
 LOCATIONS = [
-    {"name": "Praha", "idnes": "praha", "bazos": "Praha", "sreality": "Praha"},
-    {"name": "Hradec Králové", "idnes": "hradec-kralove", "bazos": "Hradec Králové", "sreality": "Hradec Králové"},
-    {"name": "Pardubice", "idnes": "pardubice", "bazos": "Pardubice", "sreality": "Pardubice"},
+    {"name": "Praha", "slug": "praha", "bazos": "Praha", "sreality": "Praha"},
+    {"name": "Hradec Králové", "slug": "hradec-kralove", "bazos": "Hradec Králové", "sreality": "Hradec Králové"},
+    {"name": "Pardubice", "slug": "pardubice", "bazos": "Pardubice", "sreality": "Pardubice"},
 ]
 
+# Заборонені слова (підвал sklep НЕ забороняємо, але забороняємо suterén/podzemní/bez oken/atypick/кооператив/проєкт)
 BAD_WORDS = [
     "suterén", "suterenní", "podzemní", "podzemni", "podzem", "podlaží", "podlazi",
     "1. pp", "1.pp", "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
@@ -61,6 +66,22 @@ HEADERS = {
     "Accept-Language": "cs-CZ,cs;q=0.9,en;q=0.8",
 }
 
+# Додаткові сайти (універсальний HTML-парсер через проксі)
+GENERIC_SITES = [
+    {"name": "Realingo", "domain": "www.realingo.cz", "url": "https://www.realingo.cz/prodej_byty/{slug}/", "card": ".property-item, .card, article, .inzerat", "price": ".price, .cena, [class*='price']"},
+    {"name": "Realcity", "domain": "www.realcity.cz", "url": "https://www.realcity.cz/prodej-byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "UlovDomov", "domain": "www.ulovdomov.cz", "url": "https://www.ulovdomov.cz/prodej/byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "Reality.cz", "domain": "www.reality.cz", "url": "https://www.reality.cz/prodej/byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "Byty.cz", "domain": "www.byty.cz", "url": "https://www.byty.cz/prodej/byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "Nemovitosti.cz", "domain": "www.nemovitosti.cz", "url": "https://www.nemovitosti.cz/prodej/byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "CeskeReality", "domain": "www.ceskereality.cz", "url": "https://www.ceskereality.cz/prodej/byty/?locality={city}", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "GlovatoReal", "domain": "glovatoreal.cz", "url": "https://glovatoreal.cz/vypis.php?location={city}", "card": ".inzerat, .property, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "RealFree", "domain": "www.realfree.cz", "url": "https://www.realfree.cz/prodej/byty/{slug}/", "card": ".inzerat, .property, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "Arealis", "domain": "www.arealis.eu", "url": "https://www.arealis.eu/prodej/byty/{slug}/", "card": ".inzerat, .property, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "Annonce", "domain": "www.annonce.cz", "url": "https://www.annonce.cz/reality-byty-prodej/{slug}", "card": ".inzerat, .item, article", "price": ".price, .cena, [class*='price']"},
+    {"name": "M2bomber", "domain": "www.m2bomber.com", "url": "https://www.m2bomber.com/prodej/byty/{slug}", "card": ".inzerat, .property, article", "price": ".price, .cena, [class*='price']"},
+]
+
 def load_json(path, default):
     if os.path.exists(path):
         try:
@@ -83,7 +104,7 @@ def load_seen():
     return set()
 
 def save_seen(seen):
-    save_json(SEEN_FILE, sorted(list(seen))[-5000:])
+    save_json(SEEN_FILE, sorted(list(seen))[-8000:])
 
 def is_bad(text):
     t = (text or "").lower()
@@ -110,10 +131,8 @@ def is_flat(title, desc):
     if not (bool(re.search(r"\b(byt|bytu|byty|bytem)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))):
         return False
     areas = extract_areas(t)
-    if areas:
-        # Якщо вказана площа і вона менша за MIN_AREA — відхиляємо
-        if any(a < MIN_AREA for a in areas):
-            return False
+    if areas and any(a < MIN_AREA for a in areas):
+        return False
     return True
 
 def parse_price(text):
@@ -130,7 +149,7 @@ def make_id(source, url):
     return f"{source}_{h}"
 
 def add_item(results, source, city, title, desc, price, url, seller="", max_price=6_000_000):
-    if not url or price < 200_000 or price > max_price:
+    if not url or price < MIN_PRICE or price > max_price:
         return
     uid = make_id(source, url)
     results.append({
@@ -147,7 +166,7 @@ def fetch_url(url, params=None, via_proxy=True, timeout=25):
         return requests.get(target, headers=HEADERS, timeout=timeout)
     return requests.get(url, headers=HEADERS, timeout=timeout)
 
-def is_bad_idnes_detail(url):
+def is_bad_detail(url):
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
         if r.status_code != 200:
@@ -159,8 +178,7 @@ def is_bad_idnes_detail(url):
         for ph in DETAIL_BAD_PHRASES:
             if ph in txt:
                 return True
-        # Додатково: якщо в таблиці Vlastnictví вказано не osobní — відхиляємо
-        if "vlastnictví" in txt:
+        if "vlastnictví" in txt or "vlastnictvi" in txt:
             for bad_v in ["družstevní", "družstevni", "kooperativ", "družstvo", "podíl", "podil"]:
                 if bad_v in txt:
                     return True
@@ -187,7 +205,7 @@ def fetch_idnes(debug, max_price):
     results = []
     candidates = []
     for loc in LOCATIONS:
-        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
+        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['slug']}/"
         try:
             r = fetch_url(url, None, via_proxy=False)
             debug.append(f"iDNES {loc['name']}: HTTP {r.status_code}")
@@ -218,7 +236,7 @@ def fetch_idnes(debug, max_price):
 
     def check_one(cand):
         loc_name, title, desc, price, href = cand
-        if is_bad_idnes_detail(href):
+        if is_bad_detail(href):
             debug.append(f"iDNES skip detail: {href[-45:]}")
             return None
         return (loc_name, title, desc, price, href)
@@ -237,7 +255,7 @@ def fetch_bezrealitky(debug, max_price):
     results = []
     for loc in LOCATIONS:
         url = "https://www.bezrealitky.cz/vyhledat"
-        params = {"offerType": "PRODEJ", "estateType": "BYT", "priceTo": max_price}
+        params = {"offerType": "PRODEJ", "estateType": "BYT", "priceTo": max_price, "region": loc["name"], "distance": 10}
         try:
             r = fetch_url(url, params, via_proxy=True)
             debug.append(f"Bezrealitky {loc['name']}: HTTP {r.status_code}")
@@ -337,6 +355,67 @@ def fetch_sreality(debug, max_price):
             debug.append(f"Sreality error {loc['name']}: {e}")
     return results
 
+def fetch_domonaut(debug, max_price):
+    results = []
+    for loc in LOCATIONS:
+        url = "https://domonaut.cz/prodej/byty/"
+        params = {"location": loc["name"], "price_max": max_price}
+        try:
+            r = fetch_url(url, params, via_proxy=True)
+            debug.append(f"Domonaut {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".inzerat, .property, article")
+            debug.append(f"Domonaut {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a:
+                    continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"):
+                    href = "https://domonaut.cz" + href
+                price_el = card.select_one(".price, .cena, [class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                desc = card.get_text(" ", strip=True)
+                add_item(results, "Domonaut", loc["name"], title, desc, price, href, "", max_price)
+        except Exception as e:
+            debug.append(f"Domonaut error {loc['name']}: {e}")
+    return results
+
+def fetch_generic(debug, max_price, site):
+    results = []
+    name = site["name"]
+    domain = site["domain"]
+    card_sel = site["card"]
+    price_sel = site["price"]
+    for loc in LOCATIONS:
+        url = site["url"].format(slug=loc["slug"], city=urllib.parse.quote(loc["name"]))
+        try:
+            r = fetch_url(url, None, via_proxy=True)
+            debug.append(f"{name} {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(card_sel)
+            debug.append(f"{name} {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a:
+                    continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"):
+                    href = f"https://{domain}" + href
+                price_el = card.select_one(price_sel)
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                desc = card.get_text(" ", strip=True)
+                add_item(results, name, loc["name"], title, desc, price, href, "", max_price)
+        except Exception as e:
+            debug.append(f"{name} error {loc['name']}: {e}")
+    return results
+
 def send_telegram(text, reply_markup=None):
     if not TG_TOKEN or not TG_CHAT_ID:
         return False
@@ -400,8 +479,11 @@ def main():
 
     seen = load_seen()
     all_items = []
-    for fn in [fetch_idnes, fetch_bezrealitky, fetch_bazos, fetch_sreality]:
+    fetchers = [fetch_idnes, fetch_bezrealitky, fetch_bazos, fetch_sreality, fetch_domonaut]
+    for fn in fetchers:
         all_items.extend(fn(debug, max_price))
+    for site in GENERIC_SITES:
+        all_items.extend(fetch_generic(debug, max_price, site))
 
     filtered = []
     used_ids = set()
@@ -431,14 +513,13 @@ def main():
             return
         msg = (f"<b>Звіт ({date_str})</b>\n"
                f"Нових приватних оголошень (особиста власність) до {limit_str} не знайдено.\n\n"
-               f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:14])))
+               f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:20])))
         send_telegram(msg)
     else:
         text, kb = build_page_text(filtered, 1, 3, max_price)
         header = f"<b>Приватні квартири (особиста власність) до {limit_str} ({date_str})</b>\n"
         full = header + text
         if len(full) > 4000:
-            # Різка на частини, якщо все ж задовго
             lines = full.split("\n")
             part = ""
             parts = []
@@ -455,7 +536,6 @@ def main():
                 time.sleep(1)
         else:
             send_telegram(full, reply_markup=kb)
-        # Завжди додаємо в seen, щоб не дублювати завтра
         for it in filtered:
             seen.add(it["id"])
 
