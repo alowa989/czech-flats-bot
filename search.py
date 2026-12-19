@@ -9,8 +9,9 @@ CONFIG_FILE = "config.json"
 PAGE_SIZE = 30
 
 PROXY_PREFIX = os.environ.get("PROXY_URL", "https://czech-flats-webhook.alowalar3.workers.dev/proxy?url=")
-SEARCH_MODE = os.environ.get("SEARCH_MODE", "check").lower()  # check | all
-TRIGGER_EVENT = os.environ.get("TRIGGER_EVENT", "manual")
+SEARCH_MODE = os.environ.get("SEARCH_MODE", "check").lower().strip()
+TRIGGER_EVENT = os.environ.get("TRIGGER_EVENT", "manual").lower().strip()
+MAX_PRICE_OVERRIDE = os.environ.get("MAX_PRICE_OVERRIDE", "").strip()
 
 LOCATIONS = [
     {"name": "Praha", "idnes": "praha", "bazos": "Praha", "sreality": "Praha"},
@@ -55,7 +56,11 @@ def save_json(path, data):
 
 def load_seen():
     data = load_json(SEEN_FILE, [])
-    return set(data) if isinstance(data, list) else set()
+    if isinstance(data, dict):
+        return set(data.keys())
+    if isinstance(data, list):
+        return set(data)
+    return set()
 
 def save_seen(seen):
     save_json(SEEN_FILE, sorted(list(seen))[-5000:])
@@ -70,7 +75,7 @@ def is_agency(text):
 
 def is_flat(title, desc):
     t = f"{title} {desc}".lower()
-    if "nebyt" in t or "pronájem" in t or "pronajem" in t or "nájem" in t:
+    if "nebyt" in t or "pronájem" in t or "pronajem" in t or "nájem" in t or "najem" in t:
         return False
     return bool(re.search(r"\b(byt|bytu|byty|bytem)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))
 
@@ -93,7 +98,7 @@ def add_item(results, source, city, title, desc, price, url, seller="", max_pric
     uid = make_id(source, url)
     results.append({
         "source": source, "city": city, "title": (title or "").strip(),
-        "desc": (desc or "").strip(), "price": price, "url": url,
+        "desc": (desc or "").strip(), "price": int(price), "url": url,
         "seller": (seller or "").strip(), "id": uid
     })
 
@@ -105,7 +110,6 @@ def fetch_url(url, params=None, via_proxy=True, timeout=25):
         return requests.get(target, headers=HEADERS, timeout=timeout)
     return requests.get(url, headers=HEADERS, timeout=timeout)
 
-# Рекурсивний пошук оголошень у довільному JSON (для Bezrealitky __NEXT_DATA__)
 def find_adverts(obj, found):
     if isinstance(obj, dict):
         url = obj.get("uri") or obj.get("url") or obj.get("webUrl")
@@ -120,6 +124,35 @@ def find_adverts(obj, found):
     elif isinstance(obj, list):
         for v in obj:
             find_adverts(v, found)
+
+def fetch_idnes(debug, max_price):
+    results = []
+    for loc in LOCATIONS:
+        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
+        try:
+            r = fetch_url(url, None, via_proxy=False)
+            debug.append(f"iDNES {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".c-item") or soup.select(".list-item") or soup.select("article")
+            debug.append(f"iDNES {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a:
+                    continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"):
+                    href = "https://reality.idnes.cz" + href
+                price_el = card.select_one(".c-item__price") or card.select_one(".price") or card.select_one("[class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
+                desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+                add_item(results, "iDNES", loc["name"], title, desc, price, href, "", max_price)
+        except Exception as e:
+            debug.append(f"iDNES error {loc['name']}: {e}")
+    return results
 
 def fetch_bezrealitky(debug, max_price):
     results = []
@@ -137,7 +170,7 @@ def fetch_bezrealitky(debug, max_price):
             soup = BeautifulSoup(r.text, "html.parser")
             script = soup.find("script", id="__NEXT_DATA__")
             if not script:
-                debug.append(f"Bezrealitky {loc['name']}: немає __NEXT_DATA__")
+                debug.append(f"Bezrealitky {loc['name']}: 0")
                 continue
             data = json.loads(script.string)
             adverts = []
@@ -145,15 +178,14 @@ def fetch_bezrealitky(debug, max_price):
             debug.append(f"Bezrealitky {loc['name']}: {len(adverts)}")
             for ad in adverts:
                 user = ad.get("user") or ad.get("owner") or {}
-                company = user.get("company") or ad.get("broker") or ""
-                if company:
+                if user.get("company") or ad.get("broker"):
                     continue
                 href = ad.get("uri") or ad.get("url") or ""
                 if href.startswith("/"):
                     href = "https://www.bezrealitky.cz" + href
                 price = ad.get("price") or (ad.get("priceInfo") or {}).get("amount") or 0
                 add_item(results, "Bezrealitky", loc["name"], ad.get("title") or ad.get("name") or "",
-                         ad.get("description") or "", price, href, user.get("name",""), max_price)
+                         ad.get("description") or "", price, href, user.get("name", ""), max_price)
         except Exception as e:
             debug.append(f"Bezrealitky error {loc['name']}: {e}")
     return results
@@ -204,50 +236,19 @@ def fetch_sreality(debug, max_price):
             debug.append(f"Sreality {loc['name']}: HTTP {r.status_code}")
             if r.status_code != 200:
                 continue
-            data = r.json()
-            estates = data.get("_embedded", {}).get("estates", [])
+            estates = r.json().get("_embedded", {}).get("estates", [])
             debug.append(f"Sreality {loc['name']}: {len(estates)}")
             for est in estates:
-                ownership = est.get("ownership")
-                if ownership is not None and ownership != 1:
+                if est.get("ownership") not in (None, 1):
                     continue
                 hash_id = est.get("hash_id")
                 seo = est.get("seo", {})
                 slug = seo.get("slug") if isinstance(seo, dict) else None
                 url_item = f"https://www.sreality.cz/detail/{slug}" if slug else f"https://www.sreality.cz/hledani/prodej/byty?hash={hash_id}"
-                add_item(results, "Sreality", loc["name"], est.get("name",""),
-                         est.get("description",""), est.get("price",0) or 0, url_item, "", max_price)
+                add_item(results, "Sreality", loc["name"], est.get("name", ""),
+                         est.get("description", ""), est.get("price", 0) or 0, url_item, "", max_price)
         except Exception as e:
             debug.append(f"Sreality error {loc['name']}: {e}")
-    return results
-
-def fetch_idnes(debug, max_price):
-    results = []
-    for loc in LOCATIONS:
-        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
-        try:
-            r = fetch_url(url, None, via_proxy=False)
-            debug.append(f"iDNES {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200:
-                continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            cards = soup.select(".c-item") or soup.select(".list-item") or soup.select("article")
-            debug.append(f"iDNES {loc['name']}: {len(cards)}")
-            for card in cards:
-                a = card.select_one("a")
-                if not a:
-                    continue
-                title = a.get_text(" ", strip=True)
-                href = a.get("href", "")
-                if href and not href.startswith("http"):
-                    href = "https://reality.idnes.cz" + href
-                price_el = card.select_one(".c-item__price") or card.select_one(".price") or card.select_one("[class*='price']")
-                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
-                desc = desc_el.get_text(" ", strip=True) if desc_el else ""
-                add_item(results, "iDNES", loc["name"], title, desc, price, href, "", max_price)
-        except Exception as e:
-            debug.append(f"iDNES error {loc['name']}: {e}")
     return results
 
 def send_telegram(text, reply_markup=None):
@@ -263,58 +264,60 @@ def send_telegram(text, reply_markup=None):
     print("Telegram status:", r.status_code, r.text[:200])
     return r.status_code == 200
 
-def format_page(items, page, city_idx=3):
+def clean_title(title):
+    t = (title or "").strip()
+    t = re.sub(r"^(prodej bytu|prodám byt|prodam byt)\s*", "", t, flags=re.I)
+    t = re.sub(r"\s+", " ", t)
+    return t[:48]
+
+def build_page_text(items, page, city_idx=3, max_price=6_000_000):
     start = (page - 1) * PAGE_SIZE
     chunk = items[start:start + PAGE_SIZE]
     total_pages = max(1, (len(items) + PAGE_SIZE - 1) // PAGE_SIZE)
     cities = ["Praha", "Hradec Králové", "Pardubice", "Всі міста"]
     lines = [
         f"📄 <b>Сторінка {page}/{total_pages}</b> ({cities[city_idx]})",
-        f"Знайдено: {len(items)} | Сортування: ціна ↑",
+        f"Знайдено: {len(items)} | до {max_price/1_000_000:g} млн Kč | ціна ↑",
         ""
     ]
     for i, it in enumerate(chunk, start + 1):
-        t = html.escape(it.get("title") or "")
-        d = html.escape((it.get("desc") or "")[:70])
-        u = html.escape(it.get("url") or "")
-        lines.append(f"{i}. <b>{html.escape(it['city'])}</b> — {t}\n"
-                     f"💰 <b>{it['price_kc']} Kč</b> | {it['source']}\n"
-                     f"{d}\n🔗 {u}\n")
+        t = html.escape(clean_title(it.get("title")), quote=False)
+        p = it.get("price_kc") or f"{it['price']:,}".replace(",", " ")
+        u = html.escape(it.get("url") or "", quote=False)
+        lines.append(f"{i}. <b>{html.escape(it['city'])}</b> — {t}\n💰 <b>{p} Kč</b> | {it['source']}\n🔗 {u}\n")
     text = "\n".join(lines)
-    if len(text) > 4000:
-        # Компактний режим без опису
-        lines = [f"📄 <b>Сторінка {page}/{total_pages}</b> ({cities[city_idx]}) — {len(items)} шт."]
-        for i, it in enumerate(chunk, start + 1):
-            t = html.escape((it.get("title") or "")[:60])
-            lines.append(f"{i}. {it['city']} — {t} — <b>{it['price_kc']} Kč</b> ({it['source']})\n{it['url']}")
-        text = "\n".join(lines)
-    kb = [
-        [
-            {"text": "◀️", "callback_data": f"pg:{city_idx}:{max(1, page-1)}"},
-            {"text": f"{page}/{total_pages}", "callback_data": "noop"},
-            {"text": "▶️", "callback_data": f"pg:{city_idx}:{min(total_pages, page+1)}"}
-        ],
-        [
-            {"text": "Praha", "callback_data": f"pg:0:1"},
-            {"text": "Hradec", "callback_data": f"pg:1:1"},
-            {"text": "Pardubice", "callback_data": f"pg:2:1"},
-            {"text": "Всі", "callback_data": f"pg:3:1"}
+    kb = {
+        "inline_keyboard": [
+            [
+                {"text": "◀️", "callback_data": f"pg:{city_idx}:{max(1, page-1)}"},
+                {"text": f"{page}/{total_pages}", "callback_data": "noop"},
+                {"text": "▶️", "callback_data": f"pg:{city_idx}:{min(total_pages, page+1)}"}
+            ],
+            [
+                {"text": "Praha", "callback_data": "pg:0:1"},
+                {"text": "Hradec", "callback_data": "pg:1:1"},
+                {"text": "Pardubice", "callback_data": "pg:2:1"},
+                {"text": "Всі", "callback_data": "pg:3:1"}
+            ]
         ]
-    ]
-    return text, {"inline_keyboard": kb}
+    }
+    return text, kb
 
 def main():
     debug = []
     config = load_json(CONFIG_FILE, {"max_price": 6000000, "min_price": 200000, "paused": False})
-    max_price = int(config.get("max_price", 6000000))
+    if MAX_PRICE_OVERRIDE.isdigit():
+        max_price = int(MAX_PRICE_OVERRIDE)
+    else:
+        max_price = int(config.get("max_price", 6000000))
 
     if config.get("paused") and TRIGGER_EVENT == "schedule" and SEARCH_MODE != "all":
-        print("Paused by /stop. Exiting.")
+        print("Paused. Exit.")
         return
 
     seen = load_seen()
     all_items = []
-    for fn in [fetch_bazos, fetch_sreality, fetch_bezrealitky, fetch_idnes]:
+    for fn in [fetch_idnes, fetch_bezrealitky, fetch_bazos, fetch_sreality]:
         all_items.extend(fn(debug, max_price))
 
     filtered = []
@@ -335,6 +338,7 @@ def main():
 
     now = datetime.datetime.utcnow() + datetime.timedelta(hours=2)
     date_str = now.strftime("%d.%m.%Y %H:%M")
+    limit_str = f"{max_price/1_000_000:g} млн Kč"
 
     save_json(LATEST_FILE, {
         "updated": date_str, "max_price": max_price, "items": filtered
@@ -342,19 +346,37 @@ def main():
 
     if not filtered:
         if TRIGGER_EVENT == "schedule" and SEARCH_MODE != "all":
-            print("No new items (schedule). Silent exit.")
+            print("No new items (schedule). Silent.")
             return
-        msg = (f"<b>Щоденний звіт ({date_str})</b>\n"
-               f"Нових оголошень до {max_price/1_000_000:g} млн Kč не знайдено.\n\n"
-               f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:12])))
+        msg = (f"<b>Звіт ({date_str})</b>\n"
+               f"Нових оголошень до {limit_str} не знайдено.\n\n"
+               f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:14])))
         send_telegram(msg)
     else:
-        text, kb = format_page(filtered, 1, 3)
-        # Додаємо короткий заголовок із лімітом
-        text = f"<b>Квартири до {max_price/1_000_000:g} млн Kč ({date_str})</b>\n" + text
-        send_telegram(text, reply_markup=kb)
-        for it in filtered:
-            seen.add(it["id"])
+        text, kb = build_page_text(filtered, 1, 3, max_price)
+        header = f"<b>Квартири до {limit_str} ({date_str})</b>\n"
+        full = header + text
+        if len(full) > 4000:
+            # Якщо 30 шт не влазять — ріжемо на частини
+            lines = full.split("\n")
+            part = ""
+            parts = []
+            for ln in lines:
+                if len(part) + len(ln) + 1 > 3800:
+                    parts.append(part)
+                    part = ln
+                else:
+                    part = (part + "\n" + ln).strip()
+            if part:
+                parts.append(part)
+            for idx, ptxt in enumerate(parts, 1):
+                send_telegram(f"<i>(част. {idx}/{len(parts)})</i>\n" + ptxt, reply_markup=kb if idx == len(parts) else None)
+                time.sleep(1)
+        else:
+            send_telegram(full, reply_markup=kb)
+        if SEARCH_MODE != "all":
+            for it in filtered:
+                seen.add(it["id"])
 
     save_seen(seen)
     print("DEBUG:", debug)
