@@ -4,8 +4,8 @@ from bs4 import BeautifulSoup
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 SEEN_FILE = "seen.json"
-MIN_PRICE = 500_000
-MAX_PRICE = 6_000_000
+MIN_PRICE = 200_000
+MAX_PRICE = 3_000_000
 
 LOCATIONS = [
     {"name": "Praha", "idnes": "praha"},
