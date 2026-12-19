@@ -1,17 +1,17 @@
 {
-  "updated": "19.12.2026 20:49",
+  "updated": "19.12.2026 21:43",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Hradec Králové",
-      "title": "prodej bytu 1+kk 33 m² Ve Stromovce, Hradec Králové - Třebeš výtah sklep 4 790 000 Kč",
+      "city": "Praha",
+      "title": "prodej bytu 1+kk 25 m² Mečovská, Praha 9 - Horní Počernice Po rekonstrukci 4 990 000 Kč",
       "desc": "",
-      "price": 4790000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-ve-stromovce/6adf49a4bd2fa11c5108cdf8/",
+      "price": 4990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-20-mecovska/6ae9a567e2b5e8ece10ae31d/",
       "seller": "",
-      "id": "iDNES_414a89896f13d9149ec7293e07d2fc03",
-      "price_kc": "4 790 000"
+      "id": "iDNES_800455345aa9632d402b3f423a77f2a1",
+      "price_kc": "4 990 000"
     }
   ]
 }
