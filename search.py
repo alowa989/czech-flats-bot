@@ -8,6 +8,7 @@ SEEN_FILE = "seen.json"
 LATEST_FILE = "latest.json"
 CONFIG_FILE = "config.json"
 PAGE_SIZE = 30
+MIN_AREA = 20  # м² — усе менше відсікаємо
 
 PROXY_PREFIX = os.environ.get("PROXY_URL", "https://czech-flats-webhook.alowalar3.workers.dev/proxy?url=")
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "check").lower().strip()
@@ -21,30 +22,29 @@ LOCATIONS = [
 ]
 
 BAD_WORDS = [
-    "suterén", "suterenní", "podzemní", "podzemni", "podzemní podlaží", "podzemni podlazi",
+    "suterén", "suterenní", "podzemní", "podzemni", "podzem", "podlaží", "podlazi",
     "1. pp", "1.pp", "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
-    "atypick", "atypický", "atypicke", "atypická",
+    "atypick", "atypický", "atypicke", "atypická", "netypick", "netypický",
     "ateliér", "atelier", "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
     "tmavá", "tmava", "garáž", "garaz", "sklad", "kancelář", "kancelar",
     "pronájem", "pronajem", "nájem", "najem", "rent",
-    "družstevní", "družstevni", "družstvo", "kooperativ", "podíl", "podil",
+    "družstevní", "družstevni", "družstev", "družstvo", "kooperativ", "podíl", "podil",
     "dražba", "aukce", "předprodej", "predprodej", "projekt", "výstavba", "vystavba",
-    "developer", "developerský"
+    "developer", "developerský", "novostavba", "provize", "komise"
 ]
 
-# Слова, які означають агентство/комісію/неособисту власність на детальній сторінці
 DETAIL_BAD_PHRASES = [
-    "1. podzemní podlaží", "1. podzemni podlazi", "v podzemním podlaží",
-    "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu",
-    "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
-    "atypick", "nebytový prostor", "nebytovy prostor",
-    "družstevní", "družstevni", "družstvo", "kooperativ",
-    "projekt", "předprodej", "predprodej", "výstavba", "vystavba",
+    "1. podzemní podlaží", "1. podzemni podlazi", "v podzemním podlaží", "podzemním podlaží",
+    "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu", "suterén",
+    "bez oken", "bez okna", "bez denního světla", "bez denniho svetla", "nejsou okna",
+    "atypick", "netypick", "nebytový prostor", "nebytovy prostor", "komerční prostor",
+    "družstevní", "družstevni", "družstvo", "kooperativ", "podíl", "podil",
+    "projekt", "předprodej", "predprodej", "výstavba", "vystavba", "novostavba",
+    "včetně provize", "vcetne provize", "provize", "komise",
     "realitní kancelář", "realitni kancelar", "makléř", "makler",
-    "provize", "komise", "včetně provize", "vcetne provize",
-    "včetně dph", "vcetne dph", "investiční", "investicni",
-    "s.r.o.", "s.r.o", " a.s.", "a.s.", "m&m reality", "remax", "re/max",
-    "century 21", "keller williams", "engel & völkers", "coldwell", "hvb"
+    "investiční", "investicni", "s.r.o.", "s.r.o", " a.s.", "a.s.",
+    "m&m reality", "remax", "re/max", "century 21", "keller williams",
+    "engel & völkers", "coldwell", "hvb"
 ]
 
 AGENCY_WORDS = [
@@ -93,20 +93,27 @@ def is_agency(text):
     t = (text or "").lower()
     return any(w in t for w in AGENCY_WORDS)
 
+def extract_areas(text):
+    t = (text or "").lower().replace("\xa0", " ")
+    vals = []
+    for m in re.finditer(r"(\d+(?:[\.,]\d+)?)\s*m(?:2|²)", t):
+        try:
+            vals.append(float(m.group(1).replace(",", ".")))
+        except Exception:
+            pass
+    return vals
+
 def is_flat(title, desc):
-    t = f"{title} {desc}".lower()
+    t = f"{title} {desc}".lower().replace("\xa0", " ")
     if "nebyt" in t or "pronájem" in t or "pronajem" in t or "nájem" in t or "najem" in t:
         return False
     if not (bool(re.search(r"\b(byt|bytu|byty|bytem)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))):
         return False
-    area_matches = re.findall(r"(\d+[\.,]?\d*)\s*m(?:2|²)", t)
-    for a in area_matches:
-        try:
-            val = float(a.replace(",", "."))
-            if val < 15:
-                return False
-        except Exception:
-            pass
+    areas = extract_areas(t)
+    if areas:
+        # Якщо вказана площа і вона менша за MIN_AREA — відхиляємо
+        if any(a < MIN_AREA for a in areas):
+            return False
     return True
 
 def parse_price(text):
@@ -141,23 +148,22 @@ def fetch_url(url, params=None, via_proxy=True, timeout=25):
     return requests.get(url, headers=HEADERS, timeout=timeout)
 
 def is_bad_idnes_detail(url):
-    """
-    Перевіряє детальну сторінку iDNES:
-    - чи це особиста власність (osobní), а не кооператив/проект;
-    - чи немає агенції/комісії;
-    - чи є житловою з вікнами.
-    """
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
         if r.status_code != 200:
+            r = fetch_url(url, None, via_proxy=True, timeout=15)
+        if r.status_code != 200:
             return False
         soup = BeautifulSoup(r.text, "html.parser")
-        txt = soup.get_text(" ", strip=True).lower()
+        txt = soup.get_text(" ", strip=True).lower().replace("\xa0", " ")
         for ph in DETAIL_BAD_PHRASES:
             if ph in txt:
                 return True
-        # Якщо немає "osobní vlastnictví" і немає "družstevní" — залишаємо, але краще перевірити наявність "osobní"
-        # Якщо є "kooperativ" — вже в DETAIL_BAD_PHRASES
+        # Додатково: якщо в таблиці Vlastnictví вказано не osobní — відхиляємо
+        if "vlastnictví" in txt:
+            for bad_v in ["družstevní", "družstevni", "kooperativ", "družstvo", "podíl", "podil"]:
+                if bad_v in txt:
+                    return True
         return False
     except Exception:
         return False
@@ -213,7 +219,7 @@ def fetch_idnes(debug, max_price):
     def check_one(cand):
         loc_name, title, desc, price, href = cand
         if is_bad_idnes_detail(href):
-            debug.append(f"iDNES skip (agency/coop/project): {href[-45:]}")
+            debug.append(f"iDNES skip detail: {href[-45:]}")
             return None
         return (loc_name, title, desc, price, href)
 
@@ -228,7 +234,6 @@ def fetch_idnes(debug, max_price):
     return results
 
 def fetch_bezrealitky(debug, max_price):
-    """Парсинг Bezrealitky через HTML-посилання (приватні власники)."""
     results = []
     for loc in LOCATIONS:
         url = "https://www.bezrealitky.cz/vyhledat"
@@ -239,7 +244,6 @@ def fetch_bezrealitky(debug, max_price):
             if r.status_code != 200:
                 continue
             soup = BeautifulSoup(r.text, "html.parser")
-            # 1. Спроба через __NEXT_DATA__
             adverts = []
             script = soup.find("script", id="__NEXT_DATA__")
             if script:
@@ -249,64 +253,18 @@ def fetch_bezrealitky(debug, max_price):
                 except Exception:
                     pass
             debug.append(f"Bezrealitky {loc['name']} NEXT: {len(adverts)}")
-
-            # 2. Якщо NEXT порожній — парсимо HTML-посилання
-            if not adverts:
-                links = soup.select('a[href*="/nemovitosti/"]')
-                seen_hrefs = set()
-                for a in links:
-                    href = a.get("href", "")
-                    if not href or href in seen_hrefs:
-                        continue
-                    seen_hrefs.add(href)
-                    if not href.startswith("http"):
-                        href = "https://www.bezrealitky.cz" + href
-                    card_text = a.get_text(" ", strip=True)
-                    # Піднімаємось до батьківського блоку для ціни
-                    parent = a.find_parent(["article", "div", "li"]) or a
-                    parent_text = parent.get_text(" ", strip=True)
-                    price = parse_price(parent_text) or parse_price(card_text)
-                    if price == 0:
-                        continue
-                    if loc["name"].lower() not in parent_text.lower() and loc["name"].lower() not in card_text.lower():
-                        continue
-                    add_item(results, "Bezrealitky", loc["name"], card_text, parent_text[:300], price, href, "", max_price)
-                debug.append(f"Bezrealitky {loc['name']} HTML links: {len(seen_hrefs)}")
+            for ad in adverts:
+                user = ad.get("user") or ad.get("owner") or {}
+                if user.get("company") or ad.get("broker"):
+                    continue
+                href = ad.get("uri") or ad.get("url") or ""
+                if href.startswith("/"):
+                    href = "https://www.bezrealitky.cz" + href
+                price = ad.get("price") or (ad.get("priceInfo") or {}).get("amount") or 0
+                add_item(results, "Bezrealitky", loc["name"], ad.get("title") or ad.get("name") or "",
+                         ad.get("description") or "", price, href, user.get("name", ""), max_price)
         except Exception as e:
             debug.append(f"Bezrealitky error {loc['name']}: {e}")
-    return results
-
-def fetch_domonaut(debug, max_price):
-    """Domonaut.cz — портал переважно приватних власників (без агенцій)."""
-    results = []
-    for loc in LOCATIONS:
-        url = "https://domonaut.cz/prodej/byty/"
-        params = {"location": loc["name"], "price_max": max_price}
-        try:
-            r = fetch_url(url, params, via_proxy=False)
-            debug.append(f"Domonaut {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200:
-                r = fetch_url(url, params, via_proxy=True)
-                debug.append(f"Domonaut proxy {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200:
-                continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            cards = soup.select(".inzerat") or soup.select(".property") or soup.select("article")
-            debug.append(f"Domonaut {loc['name']}: {len(cards)}")
-            for card in cards:
-                a = card.select_one("a")
-                if not a:
-                    continue
-                title = a.get_text(" ", strip=True)
-                href = a.get("href", "")
-                if href and not href.startswith("http"):
-                    href = "https://domonaut.cz" + href
-                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
-                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                desc = card.get_text(" ", strip=True)
-                add_item(results, "Domonaut", loc["name"], title, desc, price, href, "", max_price)
-        except Exception as e:
-            debug.append(f"Domonaut error {loc['name']}: {e}")
     return results
 
 def fetch_bazos(debug, max_price):
@@ -344,7 +302,6 @@ def fetch_bazos(debug, max_price):
 def fetch_sreality(debug, max_price):
     results = []
     for loc in LOCATIONS:
-        # Спочатку отримуємо ID локації через API (проксі)
         try:
             r_loc = fetch_url("https://www.sreality.cz/api/cs/v2/localities",
                               {"phrase": loc["sreality"]}, via_proxy=True)
@@ -358,7 +315,7 @@ def fetch_sreality(debug, max_price):
             params = {
                 "category_main_cb": 1, "category_type_cb": 1,
                 "price_max": max_price, "locality_entity_id": entity_id,
-                "locality_distance": 10, "ownership": 1,  # ownership=1 (osobní)
+                "locality_distance": 10, "ownership": 1,
                 "per_page": 60, "page": 1
             }
             r = fetch_url("https://www.sreality.cz/api/cs/v2/estates", params, via_proxy=True)
@@ -394,7 +351,7 @@ def clean_title(title):
     t = (title or "").strip()
     t = re.sub(r"^(prodej bytu|prodám byt|prodam byt)\s*", "", t, flags=re.I)
     t = re.sub(r"\s+", " ", t)
-    return t[:48]
+    return t[:45]
 
 def build_page_text(items, page, city_idx=3, max_price=6_000_000):
     start = (page - 1) * PAGE_SIZE
@@ -409,8 +366,8 @@ def build_page_text(items, page, city_idx=3, max_price=6_000_000):
     for i, it in enumerate(chunk, start + 1):
         t = html.escape(clean_title(it.get("title")), quote=False)
         p = it.get("price_kc") or f"{it['price']:,}".replace(",", " ")
-        u = html.escape(it.get("url") or "", quote=False)
-        lines.append(f"{i}. <b>{html.escape(it['city'])}</b> — {t}\n💰 <b>{p} Kč</b> | {it['source']}\n🔗 {u}\n")
+        u = html.escape(it.get("url") or "", quote=True)
+        lines.append(f"{i}. <b>{html.escape(it['city'])}</b> — {t}\n💰 <b>{p} Kč</b> | {it['source']} | <a href=\"{u}\">🔗 Відкрити</a>\n")
     text = "\n".join(lines)
     kb = {
         "inline_keyboard": [
@@ -443,7 +400,7 @@ def main():
 
     seen = load_seen()
     all_items = []
-    for fn in [fetch_idnes, fetch_bezrealitky, fetch_domonaut, fetch_bazos, fetch_sreality]:
+    for fn in [fetch_idnes, fetch_bezrealitky, fetch_bazos, fetch_sreality]:
         all_items.extend(fn(debug, max_price))
 
     filtered = []
@@ -481,6 +438,7 @@ def main():
         header = f"<b>Приватні квартири (особиста власність) до {limit_str} ({date_str})</b>\n"
         full = header + text
         if len(full) > 4000:
+            # Різка на частини, якщо все ж задовго
             lines = full.split("\n")
             part = ""
             parts = []
@@ -497,9 +455,9 @@ def main():
                 time.sleep(1)
         else:
             send_telegram(full, reply_markup=kb)
-        if SEARCH_MODE != "all":
-            for it in filtered:
-                seen.add(it["id"])
+        # Завжди додаємо в seen, щоб не дублювати завтра
+        for it in filtered:
+            seen.add(it["id"])
 
     save_seen(seen)
     print("DEBUG:", debug)
