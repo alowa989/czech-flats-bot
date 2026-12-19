@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (тільки нові) або all (всі зараз)"
+        required: false
+        default: "check"
+        type: choice
+        options:
+          - check
+          - all
 
 permissions:
   contents: write
@@ -12,27 +21,22 @@ jobs:
   search:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4
-
+      - run: pip install requests beautifulsoup4
       - name: Run search
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEARCH_MODE: ${{ github.event.inputs.mode || 'check' }}
+          TRIGGER_EVENT: ${{ github.event_name }}
         run: python search.py
-
-      - name: Commit seen.json
+      - name: Commit files
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add seen.json
-          git commit -m "Update seen listings" || echo "No changes"
+          git add seen.json latest.json || true
+          git commit -m "Update listings" || echo "No changes"
           git push
