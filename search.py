@@ -4,16 +4,29 @@ from bs4 import BeautifulSoup
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 SEEN_FILE = "seen.json"
+MIN_PRICE = 500_000
 MAX_PRICE = 3_000_000
 
 LOCATIONS = [
-    {"name": "Praha", "sreality_id": 1, "domonaut_region": "Hlavní město Praha", "idnes": "praha"},
-    {"name": "Hradec Králové", "sreality_id": 2, "domonaut_region": "Královéhradecký kraj", "idnes": "hradec-kralove"},
-    {"name": "Pardubice", "sreality_id": 3, "domonaut_region": "Pardubický kraj", "idnes": "pardubice"},
+    {"name": "Praha", "idnes": "praha"},
+    {"name": "Hradec Králové", "idnes": "hradec-kralove"},
+    {"name": "Pardubice", "idnes": "pardubice"},
 ]
 
-BAD_WORDS = ["suterén", "suterenní", "podzemní podlaží", "nebytový", "komerční prostor", "ateliér", "bez oken", "bez denního světla", "garáž", "sklad", "kancelář"]
-AGENCY_WORDS = ["realitní kancelář", "makléř", "s.r.o", "a.s.", "century 21", "remax", "re/max", "keller williams", "engel & völkers", "coldwell", "m&m reality"]
+BAD_WORDS = [
+    "suterén", "suterenní", "podzemní podlaží", "podzemni podlazi", "1. pp", "1.pp",
+    "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
+    "ateliér", "atelier", "bez oken", "bez denního světla", "tmavá", "tmava",
+    "garáž", "garaz", "sklad", "kancelář", "kancelar",
+    "pronájem", "pronajem", "nájem", "najem", "rent",
+    "družstevní", "družstevni", "družstvo", "podíl", "podil"
+]
+
+AGENCY_WORDS = [
+    "reality", "realitní", "realitni", "realitka", "makléř", "makler",
+    "s.r.o", "a.s.", "century 21", "remax", "re/max", "keller williams",
+    "engel & völkers", "coldwell", "m&m", "mmsreality", "bezrealitky"
+]
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36",
@@ -34,9 +47,12 @@ def save_seen(seen):
 
 def is_bad(text): return any(w in (text or "").lower() for w in BAD_WORDS)
 def is_agency(text): return any(w in (text or "").lower() for w in AGENCY_WORDS)
+
 def is_flat(title, desc):
     t = f"{title} {desc}".lower()
-    return "byt" in t or bool(re.search(r"\b[1-5]\+(kk|1)\b", t))
+    if "nebyt" in t or "pronájem" in t or "pronajem" in t:
+        return False
+    return bool(re.search(r"\b(byt|bytu|byty)\b", t)) or bool(re.search(r"\b[1-7]\+(kk|1)\b", t))
 
 def parse_price(text):
     if not text: return 0
@@ -44,81 +60,13 @@ def parse_price(text):
     return int(re.sub(r"\D", "", m.group(1))) if m else 0
 
 def add_item(results, source, city, title, desc, price, url, seller=""):
-    if not url or price <= 0 or price > MAX_PRICE: return
+    if not url or price < MIN_PRICE or price > MAX_PRICE: return
     uid = f"{source}_{hash(url)}"
     results.append({
         "source": source, "city": city, "title": title, "desc": desc,
         "price": price, "url": url, "seller": seller, "id": uid
     })
 
-# 1. Sreality API (з параметром locality)
-def fetch_sreality(debug):
-    results = []
-    for loc in LOCATIONS:
-        url = "https://www.sreality.cz/api/cs/v2/estates"
-        params = {
-            "category_main_cb": 1,
-            "category_type_cb": 1,
-            "price_max": MAX_PRICE,
-            "locality": loc["name"],
-            "per_page": 60,
-            "page": 1,
-        }
-        try:
-            r = requests.get(url, params=params, headers=HEADERS, timeout=25)
-            debug.append(f"Sreality {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200: continue
-            data = r.json()
-            estates = data.get("_embedded", {}).get("estates", [])
-            debug.append(f"Sreality {loc['name']}: {len(estates)}")
-            for est in estates:
-                title = est.get("name", "")
-                price = est.get("price", 0) or 0
-                desc = est.get("description", "") or ""
-                ownership = est.get("ownership")
-                if ownership is not None and ownership != 1: continue
-                hash_id = est.get("hash_id")
-                seo = est.get("seo", {})
-                slug = seo.get("slug") if isinstance(seo, dict) else None
-                url_item = f"https://www.sreality.cz/detail/{slug}" if slug else f"https://www.sreality.cz/hledani/prodej/byty?hash={hash_id}"
-                add_item(results, "Sreality", loc["name"], title, desc, price, url_item)
-        except Exception as e:
-            debug.append(f"Sreality error {loc['name']}: {e}")
-    return results
-
-# 2. Domonaut API
-def fetch_domonaut(debug):
-    results = []
-    for loc in LOCATIONS:
-        url = "https://domonaut.cz/api/offers.php"
-        headers = {
-            **HEADERS,
-            "X-Domonaut-Agent": "CzechFlatsBot",
-            "X-Domonaut-Email": "bot@example.com",
-        }
-        params = {
-            "limit": 500,
-            "region": loc["domonaut_region"],
-            "price_max": MAX_PRICE,
-        }
-        try:
-            r = requests.get(url, params=params, headers=headers, timeout=25)
-            debug.append(f"Domonaut {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200: continue
-            data = r.json()
-            offers = data.get("offers", [])
-            debug.append(f"Domonaut {loc['name']}: {len(offers)}")
-            for offer in offers:
-                title = offer.get("title", "")
-                price = offer.get("cena", 0) or 0
-                desc = offer.get("popis", "") or ""
-                url_item = offer.get("url", "")
-                add_item(results, "Domonaut", loc["name"], title, desc, price, url_item)
-        except Exception as e:
-            debug.append(f"Domonaut error {loc['name']}: {e}")
-    return results
-
-# 3. Bezrealitky GraphQL
 def fetch_bezrealitky(debug):
     results = []
     url = "https://api.bezrealitky.cz/graphql/"
@@ -126,42 +74,31 @@ def fetch_bezrealitky(debug):
     query SearchAdverts($input: AdvertSearchInput!) {
       searchAdverts(input: $input) {
         adverts {
-          id
-          title
-          price
-          url
-          description
+          id title price url description
           user { name company }
         }
       }
     }
     """
     for loc in LOCATIONS:
-        variables = {
-            "input": {
-                "offerType": "PRODEJ",
-                "estateType": "BYT",
-                "priceTo": MAX_PRICE,
-                "region": loc["name"],
-                "distance": 10,
-            }
-        }
+        variables = {"input": {
+            "offerType": "PRODEJ", "estateType": "BYT",
+            "priceTo": MAX_PRICE, "region": loc["name"], "distance": 10
+        }}
         try:
             r = requests.post(url, json={"query": query, "variables": variables}, headers=HEADERS, timeout=25)
             debug.append(f"Bezrealitky {loc['name']}: HTTP {r.status_code}")
             if r.status_code != 200: continue
-            data = r.json()
-            adverts = data.get("data", {}).get("searchAdverts", {}).get("adverts", [])
+            adverts = r.json().get("data", {}).get("searchAdverts", {}).get("adverts", [])
             debug.append(f"Bezrealitky {loc['name']}: {len(adverts)}")
             for ad in adverts:
                 user = ad.get("user") or {}
                 if user.get("company"): continue
-                add_item(results, "Bezrealitky", loc["name"], ad.get("title", ""), ad.get("description", ""), ad.get("price", 0), ad.get("url", ""), user.get("name", ""))
+                add_item(results, "Bezrealitky", loc["name"], ad.get("title",""), ad.get("description",""), ad.get("price",0), ad.get("url",""), user.get("name",""))
         except Exception as e:
             debug.append(f"Bezrealitky error {loc['name']}: {e}")
     return results
 
-# 4. iDNES HTML (оновлені селектори)
 def fetch_idnes(debug):
     results = []
     for loc in LOCATIONS:
@@ -181,64 +118,13 @@ def fetch_idnes(debug):
                 if href and not href.startswith("http"): href = "https://reality.idnes.cz" + href
                 price_el = card.select_one(".c-item__price") or card.select_one(".price") or card.select_one("[class*='price']")
                 price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                add_item(results, "iDNES", loc["name"], title, "", price, href)
+                desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
+                desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+                add_item(results, "iDNES", loc["name"], title, desc, price, href)
         except Exception as e:
             debug.append(f"iDNES error {loc['name']}: {e}")
     return results
 
-# 5. Ceskereality HTML
-def fetch_ceskereality(debug):
-    results = []
-    for loc in LOCATIONS:
-        url = "https://www.ceskereality.cz/prodej/byty/"
-        params = {"locality": loc["name"], "price_max": MAX_PRICE}
-        try:
-            r = requests.get(url, params=params, headers=HEADERS, timeout=25)
-            debug.append(f"CeskeReality {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200: continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            cards = soup.select(".property") or soup.select(".inzerat") or soup.select("article")
-            debug.append(f"CeskeReality {loc['name']}: {len(cards)}")
-            for card in cards:
-                a = card.select_one("a")
-                if not a: continue
-                title = a.get_text(" ", strip=True)
-                href = a.get("href", "")
-                if href and not href.startswith("http"): href = "https://www.ceskereality.cz" + href
-                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
-                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                add_item(results, "CeskeReality", loc["name"], title, "", price, href)
-        except Exception as e:
-            debug.append(f"CeskeReality error {loc['name']}: {e}")
-    return results
-
-# 6. Realingo HTML
-def fetch_realingo(debug):
-    results = []
-    for loc in LOCATIONS:
-        url = "https://www.realingo.cz/prodej_byty/"
-        params = {"location": loc["name"], "price_max": MAX_PRICE}
-        try:
-            r = requests.get(url, params=params, headers=HEADERS, timeout=25)
-            debug.append(f"Realingo {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200: continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            cards = soup.select(".property-item") or soup.select(".card") or soup.select("article")
-            debug.append(f"Realingo {loc['name']}: {len(cards)}")
-            for card in cards:
-                a = card.select_one("a")
-                if not a: continue
-                title = a.get_text(" ", strip=True)
-                href = a.get("href", "")
-                if href and not href.startswith("http"): href = "https://www.realingo.cz" + href
-                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
-                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                add_item(results, "Realingo", loc["name"], title, "", price, href)
-        except Exception as e:
-            debug.append(f"Realingo error {loc['name']}: {e}")
-    return results
-
-# 7. GlovatoReal HTML
 def fetch_glovatoreal(debug):
     results = []
     for loc in LOCATIONS:
@@ -264,6 +150,56 @@ def fetch_glovatoreal(debug):
             debug.append(f"GlovatoReal error {loc['name']}: {e}")
     return results
 
+def fetch_ceskereality(debug):
+    results = []
+    for loc in LOCATIONS:
+        url = "https://www.ceskereality.cz/prodej/byty/"
+        params = {"locality": loc["name"], "price_max": MAX_PRICE}
+        try:
+            r = requests.get(url, params=params, headers=HEADERS, timeout=25)
+            debug.append(f"CeskeReality {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200: continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".property") or soup.select(".inzerat") or soup.select("article")
+            debug.append(f"CeskeReality {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a: continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"): href = "https://www.ceskereality.cz" + href
+                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                add_item(results, "CeskeReality", loc["name"], title, "", price, href)
+        except Exception as e:
+            debug.append(f"CeskeReality error {loc['name']}: {e}")
+    return results
+
+def fetch_realingo(debug):
+    results = []
+    for loc in LOCATIONS:
+        url = "https://www.realingo.cz/prodej_byty/"
+        params = {"location": loc["name"], "price_max": MAX_PRICE}
+        try:
+            r = requests.get(url, params=params, headers=HEADERS, timeout=25)
+            debug.append(f"Realingo {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200: continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".property-item") or soup.select(".card") or soup.select("article")
+            debug.append(f"Realingo {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a: continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"): href = "https://www.realingo.cz" + href
+                price_el = card.select_one(".price") or card.select_one(".cena") or card.select_one("[class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                add_item(results, "Realingo", loc["name"], title, "", price, href)
+        except Exception as e:
+            debug.append(f"Realingo error {loc['name']}: {e}")
+    return results
+
 def send_telegram(text):
     if not TG_TOKEN or not TG_CHAT_ID: return
     requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json={
@@ -274,7 +210,7 @@ def main():
     debug = []
     seen = load_seen()
     all_items = []
-    for fetcher in [fetch_sreality, fetch_domonaut, fetch_bezrealitky, fetch_idnes, fetch_ceskereality, fetch_realingo, fetch_glovatoreal]:
+    for fetcher in [fetch_bezrealitky, fetch_idnes, fetch_glovatoreal, fetch_ceskereality, fetch_realingo]:
         all_items.extend(fetcher(debug))
 
     new_items = []
@@ -294,7 +230,15 @@ def main():
     else:
         lines = [f"<b>Щоденний звіт: квартири до 3 млн Kč ({date_str})</b>", ""]
         for i, item in enumerate(new_items[:25], 1):
-            lines.append(f"{i}. <b>{item['city']}</b> — {item['title']}\nЦіна: <b>{item['price_kc']} Kč</b>\nДжерело: {item['source']}\n{item['desc'][:160]}\n🔗 {item['url']}\n")
+            title = (item.get("title") or "").replace("<", "&lt;").replace(">", "&gt;")
+            desc = (item.get("desc") or "")[:160].replace("<", "&lt;").replace(">", "&gt;")
+            lines.append(
+                f"{i}. <b>{item['city']}</b> — {title}\n"
+                f"Ціна: <b>{item['price_kc']} Kč</b>\n"
+                f"Джерело: {item['source']}\n"
+                f"{desc}\n"
+                f"🔗 {item['url']}\n"
+            )
         msg = "\n".join(lines)
 
     send_telegram(msg)
