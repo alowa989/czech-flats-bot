@@ -1,4 +1,4 @@
-import os, json, re, datetime, requests
+import os, json, re, datetime, html, hashlib, requests
 from bs4 import BeautifulSoup
 
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -59,13 +59,43 @@ def parse_price(text):
     m = re.search(r"([\d\s]{5,})\s*(?:Kč|Kc)", text)
     return int(re.sub(r"\D", "", m.group(1))) if m else 0
 
+def make_id(source, url):
+    h = hashlib.md5(url.encode("utf-8")).hexdigest()
+    return f"{source}_{h}"
+
 def add_item(results, source, city, title, desc, price, url, seller=""):
     if not url or price < MIN_PRICE or price > MAX_PRICE: return
-    uid = f"{source}_{hash(url)}"
+    uid = make_id(source, url)
     results.append({
         "source": source, "city": city, "title": title, "desc": desc,
         "price": price, "url": url, "seller": seller, "id": uid
     })
+
+def fetch_idnes(debug):
+    results = []
+    for loc in LOCATIONS:
+        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=25)
+            debug.append(f"iDNES {loc['name']}: HTTP {r.status_code}")
+            if r.status_code != 200: continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".c-item") or soup.select(".list-item") or soup.select("article")
+            debug.append(f"iDNES {loc['name']}: {len(cards)}")
+            for card in cards:
+                a = card.select_one("a")
+                if not a: continue
+                title = a.get_text(" ", strip=True)
+                href = a.get("href", "")
+                if href and not href.startswith("http"): href = "https://reality.idnes.cz" + href
+                price_el = card.select_one(".c-item__price") or card.select_one(".price") or card.select_one("[class*='price']")
+                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
+                desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
+                desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+                add_item(results, "iDNES", loc["name"], title, desc, price, href)
+        except Exception as e:
+            debug.append(f"iDNES error {loc['name']}: {e}")
+    return results
 
 def fetch_bezrealitky(debug):
     results = []
@@ -97,32 +127,6 @@ def fetch_bezrealitky(debug):
                 add_item(results, "Bezrealitky", loc["name"], ad.get("title",""), ad.get("description",""), ad.get("price",0), ad.get("url",""), user.get("name",""))
         except Exception as e:
             debug.append(f"Bezrealitky error {loc['name']}: {e}")
-    return results
-
-def fetch_idnes(debug):
-    results = []
-    for loc in LOCATIONS:
-        url = f"https://reality.idnes.cz/s/prodej/byty/{loc['idnes']}/"
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=25)
-            debug.append(f"iDNES {loc['name']}: HTTP {r.status_code}")
-            if r.status_code != 200: continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            cards = soup.select(".c-item") or soup.select(".list-item") or soup.select("article")
-            debug.append(f"iDNES {loc['name']}: {len(cards)}")
-            for card in cards:
-                a = card.select_one("a")
-                if not a: continue
-                title = a.get_text(" ", strip=True)
-                href = a.get("href", "")
-                if href and not href.startswith("http"): href = "https://reality.idnes.cz" + href
-                price_el = card.select_one(".c-item__price") or card.select_one(".price") or card.select_one("[class*='price']")
-                price = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
-                desc_el = card.select_one(".c-item__desc") or card.select_one(".description")
-                desc = desc_el.get_text(" ", strip=True) if desc_el else ""
-                add_item(results, "iDNES", loc["name"], title, desc, price, href)
-        except Exception as e:
-            debug.append(f"iDNES error {loc['name']}: {e}")
     return results
 
 def fetch_glovatoreal(debug):
@@ -201,10 +205,13 @@ def fetch_realingo(debug):
     return results
 
 def send_telegram(text):
-    if not TG_TOKEN or not TG_CHAT_ID: return
-    requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json={
+    if not TG_TOKEN or not TG_CHAT_ID:
+        print("Missing TG_TOKEN or TG_CHAT_ID")
+        return
+    r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json={
         "chat_id": TG_CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True
     }, timeout=20)
+    print("Telegram status:", r.status_code, r.text[:300])
 
 def main():
     debug = []
@@ -227,14 +234,18 @@ def main():
     limit_str = f"{MAX_PRICE/1_000_000:g} млн Kč"
 
     if not new_items:
-        msg = f"<b>Щоденний звіт ({date_str})</b>\nНових оголошень до {limit_str} не знайдено.\n\n<i>Діагностика:</i>\n" + "\n".join(debug[:15])
+        msg = (
+            f"<b>Щоденний звіт ({date_str})</b>\n"
+            f"Нових оголошень до {limit_str} не знайдено.\n\n"
+            f"<i>Діагностика:</i>\n" + html.escape("\n".join(debug[:12]))
+        )
     else:
         lines = [f"<b>Щоденний звіт: квартири до {limit_str} ({date_str})</b>", ""]
         for i, item in enumerate(new_items[:25], 1):
-            title = (item.get("title") or "").replace("<", "&lt;").replace(">", "&gt;")
-            desc = (item.get("desc") or "")[:160].replace("<", "&lt;").replace(">", "&gt;")
+            title = html.escape(item.get("title") or "")
+            desc = html.escape((item.get("desc") or "")[:160])
             lines.append(
-                f"{i}. <b>{item['city']}</b> — {title}\n"
+                f"{i}. <b>{html.escape(item['city'])}</b> — {title}\n"
                 f"Ціна: <b>{item['price_kc']} Kč</b>\n"
                 f"Джерело: {item['source']}\n"
                 f"{desc}\n"
