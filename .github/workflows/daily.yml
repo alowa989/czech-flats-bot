@@ -6,13 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check (тільки нові) або all (всі зараз)"
+        description: "check або all"
         required: false
         default: "check"
         type: choice
         options:
           - check
           - all
+      price:
+        description: "Ліміт ціни (необов'язково)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -32,11 +37,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SEARCH_MODE: ${{ github.event.inputs.mode || 'check' }}
           TRIGGER_EVENT: ${{ github.event_name }}
+          MAX_PRICE_OVERRIDE: ${{ github.event.inputs.price || '' }}
         run: python search.py
       - name: Commit files
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add seen.json latest.json || true
+          git add seen.json latest.json config.json || true
           git commit -m "Update listings" || echo "No changes"
           git push
