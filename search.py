@@ -25,9 +25,9 @@ LOCATIONS = [
     {"name": "Pardubice", "slug": "pardubice", "bazos": "Pardubice", "sreality": "Pardubice"},
 ]
 
-# Заборонені слова (підвал sklep НЕ забороняємо, але забороняємо suterén/podzemní/bez oken/atypick/кооператив/проєкт)
+# Заборонені слова в заголовку/короткому описі
 BAD_WORDS = [
-    "suterén", "suterenní", "podzemní", "podzemni", "podzem", "podlaží", "podlazi",
+    "suterén", "suterenní", "podzemní", "podzemni", "podzem", "podzemním", "podlaží", "podlazi",
     "1. pp", "1.pp", "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
     "atypick", "atypický", "atypicke", "atypická", "netypick", "netypický",
     "ateliér", "atelier", "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
@@ -35,29 +35,25 @@ BAD_WORDS = [
     "pronájem", "pronajem", "nájem", "najem", "rent",
     "družstevní", "družstevni", "družstev", "družstvo", "kooperativ", "podíl", "podil",
     "dražba", "aukce", "předprodej", "predprodej", "projekt", "výstavba", "vystavba",
-    "developer", "developerský", "novostavba", "provize", "komise"
+    "developer", "developerský", "novostavba"
 ]
 
+# Заборонені фрази саме в основному тексті детальної сторінки (без футера/реклами)
 DETAIL_BAD_PHRASES = [
     "1. podzemní podlaží", "1. podzemni podlazi", "v podzemním podlaží", "podzemním podlaží",
     "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu", "suterén",
     "bez oken", "bez okna", "bez denního světla", "bez denniho svetla", "nejsou okna",
+    "nemá okna", "nema okna",
     "atypick", "netypick", "nebytový prostor", "nebytovy prostor", "komerční prostor",
     "družstevní", "družstevni", "družstvo", "kooperativ", "podíl", "podil",
-    "projekt", "předprodej", "predprodej", "výstavba", "vystavba", "novostavba",
-    "včetně provize", "vcetne provize", "provize", "komise",
-    "realitní kancelář", "realitni kancelar", "makléř", "makler",
-    "investiční", "investicni", "s.r.o.", "s.r.o", " a.s.", "a.s.",
-    "m&m reality", "remax", "re/max", "century 21", "keller williams",
-    "engel & völkers", "coldwell", "hvb"
+    "projekt", "předprodej", "predprodej", "výstavba", "vystavba", "novostavba"
 ]
 
+# Агенції перевіряємо тільки в заголовку/короткому описі, НЕ в футері
 AGENCY_WORDS = [
-    "reality", "realitní", "realitni", "realitka", "makléř", "makler",
-    "s.r.o", "a.s.", "century 21", "remax", "re/max", "keller williams",
-    "engel & völkers", "coldwell", "m&m", "mmsreality", "bezrealitky",
-    "rk ", "real estate", "investiční", "investicni", "provize", "komise",
-    "developer", "hvb"
+    "realitní kancelář", "realitni kancelar", "makléř", "makler",
+    "century 21", "remax", "re/max", "keller williams",
+    "engel & völkers", "coldwell", "m&m reality", "mmsreality", "hvb reality"
 ]
 
 HEADERS = {
@@ -66,7 +62,6 @@ HEADERS = {
     "Accept-Language": "cs-CZ,cs;q=0.9,en;q=0.8",
 }
 
-# Додаткові сайти (універсальний HTML-парсер через проксі)
 GENERIC_SITES = [
     {"name": "Realingo", "domain": "www.realingo.cz", "url": "https://www.realingo.cz/prodej_byty/{slug}/", "card": ".property-item, .card, article, .inzerat", "price": ".price, .cena, [class*='price']"},
     {"name": "Realcity", "domain": "www.realcity.cz", "url": "https://www.realcity.cz/prodej-byty/{slug}/", "card": ".property, .inzerat, article", "price": ".price, .cena, [class*='price']"},
@@ -174,7 +169,12 @@ def is_bad_detail(url):
         if r.status_code != 200:
             return False
         soup = BeautifulSoup(r.text, "html.parser")
-        txt = soup.get_text(" ", strip=True).lower().replace("\xa0", " ")
+        # Видаляємо футер, хедер, меню, рекламу, схожі оголошення
+        for tag in soup.select("footer, header, nav, aside, script, style, .related, .similar, .recommend, .cookies, .advert, .ads"):
+            tag.decompose()
+        # Беремо текст основного контенту
+        main = soup.select_one("main, article, .detail, .content, #content") or soup.body or soup
+        txt = main.get_text(" ", strip=True).lower().replace("\xa0", " ")
         for ph in DETAIL_BAD_PHRASES:
             if ph in txt:
                 return True
