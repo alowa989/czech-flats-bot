@@ -1,5 +1,5 @@
 {
-  "updated": "20.12.2026 21:04",
+  "updated": "20.12.2026 21:09",
   "max_price": 6000000,
   "items": [
     {
@@ -89,6 +89,17 @@
       "seller": "",
       "id": "iDNES_26b6ee3ab18f06a4584a9f47b5fe24b0",
       "price_kc": "4 790 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 3+1 58 m² Na Drážce, Pardubice - Bílé Předměstí Balkon sklep 4 800 000 Kč",
+      "desc": "",
+      "price": 4800000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-na-drazce/6b1fc3cdf4fe44bb750fb314/",
+      "seller": "",
+      "id": "iDNES_705d4ae8912241b79fa1cee8eabba350",
+      "price_kc": "4 800 000"
     },
     {
       "source": "iDNES",
@@ -188,6 +199,17 @@
       "seller": "",
       "id": "GlovatoReal_58610d40969d94cdc5d6114dd5af8f41",
       "price_kc": "5 690 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Praha",
+      "title": "prodej bytu 1+kk 38 m² Na okruhu, Praha 4 - Písnice 5 860 000 Kč",
+      "desc": "",
+      "price": 5860000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-12-na-okruhu/6aedea645f025f247e030b9e/",
+      "seller": "",
+      "id": "iDNES_d6908482514a5f2b1c4413023779d8e3",
+      "price_kc": "5 860 000"
     },
     {
       "source": "iDNES",
