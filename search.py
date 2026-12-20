@@ -9,7 +9,7 @@ LATEST_FILE = "latest.json"
 CONFIG_FILE = "config.json"
 PAGE_SIZE = 30
 MIN_PRICE = 200_000
-MIN_AREA = 20  # м² — все менше відсікаємо
+MIN_AREA = 20
 
 PROXY_PREFIX = os.environ.get(
     "PROXY_URL",
@@ -25,7 +25,6 @@ LOCATIONS = [
     {"name": "Pardubice", "slug": "pardubice", "bazos": "Pardubice", "sreality": "Pardubice"},
 ]
 
-# Заборонені слова в заголовку/короткому описі
 BAD_WORDS = [
     "suterén", "suterenní", "podzemní", "podzemni", "podzem", "podzemním", "podlaží", "podlazi",
     "1. pp", "1.pp", "nebyt", "nebytový", "nebytovy", "komerční", "komerční prostor",
@@ -33,23 +32,23 @@ BAD_WORDS = [
     "ateliér", "atelier", "bez oken", "bez okna", "bez denního světla", "bez denniho svetla",
     "tmavá", "tmava", "garáž", "garaz", "sklad", "kancelář", "kancelar",
     "pronájem", "pronajem", "nájem", "najem", "rent",
-    "družstevní", "družstevni", "družstev", "družstvo", "kooperativ", "podíl", "podil",
+    "družstevní", "družstevni", "družstev", "družstvo", "kooperativ",
     "dražba", "aukce", "předprodej", "predprodej", "projekt", "výstavba", "vystavba",
     "developer", "developerský", "novostavba"
 ]
 
-# Заборонені фрази саме в основному тексті детальної сторінки (без футера/реклами)
+# Тільки точні фрази, без "podíl" (бо podíl na společných částech є всюди)
 DETAIL_BAD_PHRASES = [
     "1. podzemní podlaží", "1. podzemni podlazi", "v podzemním podlaží", "podzemním podlaží",
-    "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu", "suterén",
+    "suterénní byt", "suterenni byt", "byt v suterénu", "byt v suterenu", "v suterénu", "v suterenu",
     "bez oken", "bez okna", "bez denního světla", "bez denniho svetla", "nejsou okna",
     "nemá okna", "nema okna",
     "atypick", "netypick", "nebytový prostor", "nebytovy prostor", "komerční prostor",
-    "družstevní", "družstevni", "družstvo", "kooperativ", "podíl", "podil",
-    "projekt", "předprodej", "predprodej", "výstavba", "vystavba", "novostavba"
+    "družstevní vlastnictví", "družstevni vlastnictvi", "vlastnictví: družstevní",
+    "vlastnictví družstevní", "kooperativní", "kooperativ",
+    "předprodej", "predprodej", "novostavba", "developerský projekt"
 ]
 
-# Агенції перевіряємо тільки в заголовку/короткому описі, НЕ в футері
 AGENCY_WORDS = [
     "realitní kancelář", "realitni kancelar", "makléř", "makler",
     "century 21", "remax", "re/max", "keller williams",
@@ -169,19 +168,13 @@ def is_bad_detail(url):
         if r.status_code != 200:
             return False
         soup = BeautifulSoup(r.text, "html.parser")
-        # Видаляємо футер, хедер, меню, рекламу, схожі оголошення
         for tag in soup.select("footer, header, nav, aside, script, style, .related, .similar, .recommend, .cookies, .advert, .ads"):
             tag.decompose()
-        # Беремо текст основного контенту
         main = soup.select_one("main, article, .detail, .content, #content") or soup.body or soup
         txt = main.get_text(" ", strip=True).lower().replace("\xa0", " ")
         for ph in DETAIL_BAD_PHRASES:
             if ph in txt:
                 return True
-        if "vlastnictví" in txt or "vlastnictvi" in txt:
-            for bad_v in ["družstevní", "družstevni", "kooperativ", "družstvo", "podíl", "podil"]:
-                if bad_v in txt:
-                    return True
         return False
     except Exception:
         return False
