@@ -1,17 +1,5 @@
 {
-  "updated": "19.12.2026 21:43",
+  "updated": "20.12.2026 09:42",
   "max_price": 6000000,
-  "items": [
-    {
-      "source": "iDNES",
-      "city": "Praha",
-      "title": "prodej bytu 1+kk 25 m² Mečovská, Praha 9 - Horní Počernice Po rekonstrukci 4 990 000 Kč",
-      "desc": "",
-      "price": 4990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-20-mecovska/6ae9a567e2b5e8ece10ae31d/",
-      "seller": "",
-      "id": "iDNES_800455345aa9632d402b3f423a77f2a1",
-      "price_kc": "4 990 000"
-    }
-  ]
+  "items": []
 }
