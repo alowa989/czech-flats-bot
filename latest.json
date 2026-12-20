@@ -1,5 +1,17 @@
 {
-  "updated": "20.12.2026 09:42",
+  "updated": "20.12.2026 20:39",
   "max_price": 6000000,
-  "items": []
+  "items": [
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 3+1 62 m² Kubcova, Hradec Králové - Plačice Balkon sklep 5 195 000 Kč",
+      "desc": "",
+      "price": 5195000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-kubcova/6b1694fa7d05b43e9708c620/",
+      "seller": "",
+      "id": "iDNES_793b54e56a12d4755e1d7589d86dd433",
+      "price_kc": "5 195 000"
+    }
+  ]
 }
