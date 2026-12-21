@@ -1,17 +1,28 @@
 {
-  "updated": "21.12.2026 10:18",
+  "updated": "21.12.2026 23:37",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Pardubice",
-      "title": "prodej bytu 2+kk 55 m² Dubová, Pardubice - Svítkov výtah sklep 5 500 000 Kč",
+      "city": "Praha",
+      "title": "Nové prodej bytu 1+kk 26 m² V Štíhlách, Praha 4 - Krč Lodžie výtah bezbariérový 5 390 000 Kč",
       "desc": "",
-      "price": 5500000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-dubova/6adc63a75ce352a77905fd80/",
+      "price": 5390000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-4-v-stihlach/6b298964eb37ce2e5e01b86e/",
       "seller": "",
-      "id": "iDNES_7c40f9124e3c117f0a519c9e4070970b",
-      "price_kc": "5 500 000"
+      "id": "iDNES_0809d39b92c6d1a402132c61ae63f0a0",
+      "price_kc": "5 390 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Nové prodej bytu 3+1 62 m² Sezemická, Pardubice - Bílé Předměstí sklep 5 900 000 Kč",
+      "desc": "",
+      "price": 5900000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-sezemicka/6b28ef56e8818cb30c085a43/",
+      "seller": "",
+      "id": "iDNES_49681a40abf5d7c2a745c385342fb34f",
+      "price_kc": "5 900 000"
     }
   ]
 }
