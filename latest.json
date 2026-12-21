@@ -1,17 +1,17 @@
 {
-  "updated": "21.12.2026 09:42",
+  "updated": "21.12.2026 10:18",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Praha",
-      "title": "prodej bytu 2+kk 36 m² Bezová, Praha 4 - Braník výtah bezbariérový PENB B 4 990 000 Kč",
+      "city": "Pardubice",
+      "title": "prodej bytu 2+kk 55 m² Dubová, Pardubice - Svítkov výtah sklep 5 500 000 Kč",
       "desc": "",
-      "price": 4990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-4-bezova/6acfce58217243807008b607/",
+      "price": 5500000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-dubova/6adc63a75ce352a77905fd80/",
       "seller": "",
-      "id": "iDNES_e23e06fcd0e152bea2c074cb46dda0fe",
-      "price_kc": "4 990 000"
+      "id": "iDNES_7c40f9124e3c117f0a519c9e4070970b",
+      "price_kc": "5 500 000"
     }
   ]
 }
