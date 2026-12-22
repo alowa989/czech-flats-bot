@@ -1,5 +1,28 @@
 {
-  "updated": "22.12.2026 09:56",
+  "updated": "22.12.2026 14:02",
   "max_price": 6000000,
-  "items": []
+  "items": [
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Zlevněno prodej bytu 1+kk 30 m² kpt. Bartoše, Pardubice - Polabiny Lodžie výtah sklep 3 600 000 Kč",
+      "desc": "",
+      "price": 3600000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-kpt-bartose/6acdf416312e1f49190835d1/",
+      "seller": "",
+      "id": "iDNES_999d1ea5590f265a97d288181b270a74",
+      "price_kc": "3 600 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Praha",
+      "title": "prodej bytu 1+kk 24 m² Sokolská, Praha 2 - Nové Město výtah parkování sklep 4 890 000 Kč",
+      "desc": "",
+      "price": 4890000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-2-sokolska/6aa162bc45103e1a5f01f3e1/",
+      "seller": "",
+      "id": "iDNES_a225e3d83524a63e0cb6144e3122133a",
+      "price_kc": "4 890 000"
+    }
+  ]
 }
