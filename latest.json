@@ -1,5 +1,5 @@
 {
-  "updated": "22.12.2026 09:41",
+  "updated": "22.12.2026 09:43",
   "max_price": 6000000,
   "items": [
     {
@@ -23,6 +23,193 @@
       "seller": "",
       "id": "iDNES_e2d0c234ef62174cef42aa3aaa86d406",
       "price_kc": "3 597 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 1+kk 36 m² Lidická, Pardubice - Polabiny výtah 3 699 000 Kč",
+      "desc": "",
+      "price": 3699000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-lidicka/6aa3cdff9a9dc6bab000aa11/",
+      "seller": "",
+      "id": "iDNES_25b7496893a45c6daa956cb0e0addd5a",
+      "price_kc": "3 699 000"
+    },
+    {
+      "source": "GlovatoReal",
+      "city": "Hradec Králové",
+      "title": "Prodej 3 730 000 Kč Byt 1+kk, Hradec Králové 1+kk 📍 Hradec Králové 🏢 RAZKA reality",
+      "desc": "Prodej 3 730 000 Kč Byt 1+kk, Hradec Králové 1+kk 📍 Hradec Králové 🏢 RAZKA reality",
+      "price": 3730000,
+      "url": "https://glovatoreal.cz/nemovitosti/byt-1-kk-hradec-kralove-rs316919-2466",
+      "seller": "",
+      "id": "GlovatoReal_4bd62d5809108893748cfa89a65f306e",
+      "price_kc": "3 730 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 1+1 48 m² Gorkého, Pardubice - Zelené Předměstí 4 450 000 Kč",
+      "desc": "",
+      "price": 4450000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-gorkeho/6a7ec58d78efbcbdfc084259/",
+      "seller": "",
+      "id": "iDNES_61dff34705d802a1c65e6c710286b1f5",
+      "price_kc": "4 450 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Zlevněno prodej bytu 2+1 50 m² Ke Kamenci, Pardubice - Bílé Předměstí sklep 4 550 000 Kč",
+      "desc": "",
+      "price": 4550000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-ke-kamenci/6af79306d8685ad575012de9/",
+      "seller": "",
+      "id": "iDNES_53bcceb06ac049693c1ef9290aceeac6",
+      "price_kc": "4 550 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Zlevněno prodej bytu 2+kk 49 m² Bubeníkova, Pardubice - Bílé Předměstí výtah sklep 4 660 000 Kč",
+      "desc": "",
+      "price": 4660000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-bubenikova/6abe69beb22ef9ae6e06638b/",
+      "seller": "",
+      "id": "iDNES_d451aed6bc432b452be9657f6605a6e9",
+      "price_kc": "4 660 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 1+kk 33 m² Ve Stromovce, Hradec Králové - Třebeš výtah sklep 4 790 000 Kč",
+      "desc": "",
+      "price": 4790000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-ve-stromovce/6adf49a4bd2fa11c5108cdf8/",
+      "seller": "",
+      "id": "iDNES_414a89896f13d9149ec7293e07d2fc03",
+      "price_kc": "4 790 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 1+1 35 m² Palachova, Hradec Králové - Nový Hradec Králové výtah 4 790 000 Kč",
+      "desc": "",
+      "price": 4790000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-palachova/6b1fdc69edc3d49ecc00e0d6/",
+      "seller": "",
+      "id": "iDNES_26b6ee3ab18f06a4584a9f47b5fe24b0",
+      "price_kc": "4 790 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 3+1 58 m² Na Drážce, Pardubice - Bílé Předměstí Balkon sklep 4 800 000 Kč",
+      "desc": "",
+      "price": 4800000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-na-drazce/6b1fc3cdf4fe44bb750fb314/",
+      "seller": "",
+      "id": "iDNES_705d4ae8912241b79fa1cee8eabba350",
+      "price_kc": "4 800 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Zlevněno prodej bytu 3+1 58 m² Křičkova, Pardubice - Polabiny Lodžie výtah sklep bezbariérový 4 950 000 Kč",
+      "desc": "",
+      "price": 4950000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-krickova/6b001b63789336fd41009d96/",
+      "seller": "",
+      "id": "iDNES_36de7069562b8d4621940efa3cb8501a",
+      "price_kc": "4 950 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 2+1 71 m² Bělehradská, Pardubice - Polabiny Lodžie výtah sklep 4 990 000 Kč",
+      "desc": "",
+      "price": 4990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-belehradska/6ae24c8e62b4c6762f0da3c0/",
+      "seller": "",
+      "id": "iDNES_85193f8eb8106c45e10edefb662b6076",
+      "price_kc": "4 990 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "prodej bytu 3+1 72 m² Rumunská, Pardubice - Studánka Balkon sklep 4 990 000 Kč",
+      "desc": "",
+      "price": 4990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-rumunska/6a5e3c8d028f24ce0709e24b/",
+      "seller": "",
+      "id": "iDNES_2104c7f497678b146d1fe45a088035c7",
+      "price_kc": "4 990 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 3+1 61 m² Severní, Hradec Králové - Slezské Předměstí Po rekonstrukci Balkon sklep PENB B 5 150 000 Kč",
+      "desc": "",
+      "price": 5150000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-severni/6af150c415792f256c0cbeb5/",
+      "seller": "",
+      "id": "iDNES_52c7842cf4aa4820e1d9e825b27a0ae9",
+      "price_kc": "5 150 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 3+1 62 m² Kubcova, Hradec Králové - Plačice Balkon sklep 5 195 000 Kč",
+      "desc": "",
+      "price": 5195000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-kubcova/6b1694fa7d05b43e9708c620/",
+      "seller": "",
+      "id": "iDNES_793b54e56a12d4755e1d7589d86dd433",
+      "price_kc": "5 195 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "Zlevněno prodej bytu 2+kk 55 m² Škroupova, Hradec Králové Balkon 5 279 170 Kč",
+      "desc": "",
+      "price": 5279170,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-skroupova/6a9c4fc5a058d9588e09b2ee/",
+      "seller": "",
+      "id": "iDNES_ee4a0611ec2902b9afdba33acdb40b3c",
+      "price_kc": "5 279 170"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 2+kk 64 m² Jungmannova, Hradec Králové - Pražské Předměstí Lodžie výtah 5 299 000 Kč",
+      "desc": "",
+      "price": 5299000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-jungmannova/6b1ab3576944f210500d1be5/",
+      "seller": "",
+      "id": "iDNES_3ac571b03739670b3c7f887b259e9fa4",
+      "price_kc": "5 299 000"
+    },
+    {
+      "source": "GlovatoReal",
+      "city": "Praha",
+      "title": "Novinka Prodej 5 690 000 Kč Prodej, Byt 1+kk, Praha - Bohnice, ul. Štětínská 1+kk 40 m² 📍 Štětínská 380/4, Praha 8 🏢 RK23",
+      "desc": "Novinka Prodej 5 690 000 Kč Prodej, Byt 1+kk, Praha - Bohnice, ul. Štětínská 1+kk 40 m² 📍 Štětínská 380/4, Praha 8 🏢 RK23",
+      "price": 5690000,
+      "url": "https://glovatoreal.cz/nemovitosti/prodej-byt-1-kk-praha-bohnice-ul-stetinska-praha-8-3653",
+      "seller": "",
+      "id": "GlovatoReal_58610d40969d94cdc5d6114dd5af8f41",
+      "price_kc": "5 690 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Nové prodej bytu 3+1 62 m² Sezemická, Pardubice - Bílé Předměstí sklep 5 900 000 Kč",
+      "desc": "",
+      "price": 5900000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-sezemicka/6b28ef56e8818cb30c085a43/",
+      "seller": "",
+      "id": "iDNES_49681a40abf5d7c2a745c385342fb34f",
+      "price_kc": "5 900 000"
     }
   ]
 }
