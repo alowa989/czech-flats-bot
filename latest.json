@@ -1,50 +1,61 @@
 {
-  "updated": "23.12.2026 09:55",
+  "updated": "23.12.2026 10:48",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
       "city": "Praha",
-      "title": "prodej bytu 1+kk 28 m² U zákrutu, Praha 10 - Záběhlice 3 300 000 Kč",
+      "title": "prodej bytu 1+kk 24 m² Vavřenova, Praha 4 - Braník výtah PENB B 4 846 000 Kč",
       "desc": "",
-      "price": 3300000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-10-u-zakrutu/6ac368be9321bb6ff10c4da7/",
+      "price": 4846000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-4-vavrenova/6a294bccc40b5346720b813b/",
       "seller": "",
-      "id": "iDNES_8042a3e068f4216b8b347dca40f77e6e",
-      "price_kc": "3 300 000"
+      "id": "iDNES_fd1b9b06321412a15e0812b0404d2eee",
+      "price_kc": "4 846 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "prodej bytu 1+kk 37 m² Hrubínova, Hradec Králové - Pražské Předměstí Lodžie výtah 4 499 999 Kč",
+      "title": "prodej bytu 1+kk 37 m² Labská louka, Hradec Králové - Třebeš Balkon výtah 4 890 000 Kč",
       "desc": "",
-      "price": 4499999,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-hrubinova/6ae1f8028127513db906fa4e/",
+      "price": 4890000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-labska-louka/6b0d64d89815240805082289/",
       "seller": "",
-      "id": "iDNES_ef744e4aa3bf02b14c4dfc4d0f459f81",
-      "price_kc": "4 499 999"
-    },
-    {
-      "source": "iDNES",
-      "city": "Hradec Králové",
-      "title": "prodej bytu 2+kk 49 m² třída Edvarda Beneše, Hradec Králové - Nový Hradec Králové výtah 5 430 000 Kč",
-      "desc": "",
-      "price": 5430000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-trida-edvarda-benese/69f50a27b5f327951f093e93/",
-      "seller": "",
-      "id": "iDNES_fc9bf38f0ffc36c28308e2db7abeaa4b",
-      "price_kc": "5 430 000"
+      "id": "iDNES_57b886fed878037ef1dcbe2af177b9c5",
+      "price_kc": "4 890 000"
     },
     {
       "source": "iDNES",
       "city": "Pardubice",
-      "title": "Nové prodej bytu 2+kk 48 m² Přeloučská, Pardubice - Staré Čívice zahrada sklep 5 490 000 Kč",
+      "title": "Zlevněno prodej bytu 3+1 56 m² Varšavská, Pardubice - Polabiny sklep 4 900 000 Kč",
       "desc": "",
-      "price": 5490000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-preloucska/6b2a7be36dea1348700e8cb3/",
+      "price": 4900000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-varsavska/6a8f002d032313f5830e3095/",
       "seller": "",
-      "id": "iDNES_7a60d4763cf9a2b3b1f2b94588ae65be",
-      "price_kc": "5 490 000"
+      "id": "iDNES_8c621c1145552a7f1eb02e43e2f05e4a",
+      "price_kc": "4 900 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Praha",
+      "title": "Zlevněno prodej bytu 1+kk 23 m² Voroněžská, Praha 10 - Vinohrady 4 990 000 Kč",
+      "desc": "",
+      "price": 4990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-10-voronezska/6ab23c72cfd53961eb0508ea/",
+      "seller": "",
+      "id": "iDNES_0a52b251e1f8160839f9a22ceecc1c1c",
+      "price_kc": "4 990 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Praha",
+      "title": "prodej bytu 1+kk 33 m² U zákrutu, Praha 10 - Záběhlice Po rekonstrukci 5 548 500 Kč",
+      "desc": "",
+      "price": 5548500,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-10-u-zakrutu/6ac369359eb4dd4bcd04b991/",
+      "seller": "",
+      "id": "iDNES_5525c8233f9dbf61f4a5b7766e2eb547",
+      "price_kc": "5 548 500"
     }
   ]
 }
