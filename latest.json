@@ -1,28 +1,50 @@
 {
-  "updated": "22.12.2026 15:28",
+  "updated": "23.12.2026 09:55",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
       "city": "Praha",
-      "title": "Zlevněno prodej bytu 1+kk 27 m² Hlavatého, Praha 4 - Háje výtah bezbariérový PENB B 4 990 000 Kč",
+      "title": "prodej bytu 1+kk 28 m² U zákrutu, Praha 10 - Záběhlice 3 300 000 Kč",
       "desc": "",
-      "price": 4990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-11-hlavateho/6acf931bdd49e45d6d0ba812/",
+      "price": 3300000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-10-u-zakrutu/6ac368be9321bb6ff10c4da7/",
       "seller": "",
-      "id": "iDNES_8e7768f824deafc50596148a5cabae1f",
-      "price_kc": "4 990 000"
+      "id": "iDNES_8042a3e068f4216b8b347dca40f77e6e",
+      "price_kc": "3 300 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "Zlevněno prodej bytu 3+1 74 m² Bratří Štefanů, Hradec Králové - Slezské Předměstí Lodžie výtah 5 950 000 Kč",
+      "title": "prodej bytu 1+kk 37 m² Hrubínova, Hradec Králové - Pražské Předměstí Lodžie výtah 4 499 999 Kč",
       "desc": "",
-      "price": 5950000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-bratri-stefanu/6b00473e0cfac799b00ff980/",
+      "price": 4499999,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-hrubinova/6ae1f8028127513db906fa4e/",
       "seller": "",
-      "id": "iDNES_8dc8d58dfb9f4beaee088a87ceac4eeb",
-      "price_kc": "5 950 000"
+      "id": "iDNES_ef744e4aa3bf02b14c4dfc4d0f459f81",
+      "price_kc": "4 499 999"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 2+kk 49 m² třída Edvarda Beneše, Hradec Králové - Nový Hradec Králové výtah 5 430 000 Kč",
+      "desc": "",
+      "price": 5430000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-trida-edvarda-benese/69f50a27b5f327951f093e93/",
+      "seller": "",
+      "id": "iDNES_fc9bf38f0ffc36c28308e2db7abeaa4b",
+      "price_kc": "5 430 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Nové prodej bytu 2+kk 48 m² Přeloučská, Pardubice - Staré Čívice zahrada sklep 5 490 000 Kč",
+      "desc": "",
+      "price": 5490000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-preloucska/6b2a7be36dea1348700e8cb3/",
+      "seller": "",
+      "id": "iDNES_7a60d4763cf9a2b3b1f2b94588ae65be",
+      "price_kc": "5 490 000"
     }
   ]
 }
