@@ -1,17 +1,5 @@
 {
-  "updated": "23.12.2026 15:39",
+  "updated": "23.12.2026 16:04",
   "max_price": 6000000,
-  "items": [
-    {
-      "source": "iDNES",
-      "city": "Praha",
-      "title": "prodej bytu 1+kk 25 m² Ke Krči, Praha 4 - Braník sklep 4 998 000 Kč",
-      "desc": "",
-      "price": 4998000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-4-ke-krci/6aaa338afe74051d540215e8/",
-      "seller": "",
-      "id": "iDNES_9d0872a0fb8914eeb948ae698fac511f",
-      "price_kc": "4 998 000"
-    }
-  ]
+  "items": []
 }
