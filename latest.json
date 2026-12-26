@@ -1,17 +1,28 @@
 {
-  "updated": "25.12.2026 22:23",
+  "updated": "26.12.2026 09:44",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Pardubice",
-      "title": "prodej bytu 1+kk 30 m² Trnovská, Pardubice - Ohrazenice Lodžie výtah 3 450 000 Kč",
+      "city": "Praha",
+      "title": "Nové prodej bytu 1+kk 20 m² Plzeňská, Praha 5 - Smíchov 3 590 000 Kč",
       "desc": "",
-      "price": 3450000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-trnovska/6ae0dc767de46fbbe4099b54/",
+      "price": 3590000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-plzenska/6b2f6ce0bd1fc888ad0100f7/",
       "seller": "",
-      "id": "iDNES_524f559d0ae563b1d554aa09ec8f0e8a",
-      "price_kc": "3 450 000"
+      "id": "iDNES_538fb71335bf7291022aa2394f6a77d6",
+      "price_kc": "3 590 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Pardubice",
+      "title": "Nové prodej bytu 2+1 54 m² K Blahobytu, Pardubice - Zelené Předměstí Balkon výtah sklep 4 890 000 Kč",
+      "desc": "",
+      "price": 4890000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-k-blahobytu/6b2ef702e535d566b80ba16f/",
+      "seller": "",
+      "id": "iDNES_a11930046e48d690604a1d33427a48a2",
+      "price_kc": "4 890 000"
     }
   ]
 }
