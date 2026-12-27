@@ -1,28 +1,28 @@
 {
-  "updated": "26.12.2026 09:44",
+  "updated": "27.12.2026 09:44",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
       "city": "Praha",
-      "title": "Nové prodej bytu 1+kk 20 m² Plzeňská, Praha 5 - Smíchov 3 590 000 Kč",
+      "title": "Zlevněno prodej bytu 1+kk 36 m² Duchcovská, Praha 6 - Ruzyně PENB B 3 990 000 Kč",
       "desc": "",
-      "price": 3590000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-plzenska/6b2f6ce0bd1fc888ad0100f7/",
+      "price": 3990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-6-duchcovska/6abcc375be31a91c4307ed1d/",
       "seller": "",
-      "id": "iDNES_538fb71335bf7291022aa2394f6a77d6",
-      "price_kc": "3 590 000"
+      "id": "iDNES_d18010327f58d606eaec47ae9c02609c",
+      "price_kc": "3 990 000"
     },
     {
       "source": "iDNES",
-      "city": "Pardubice",
-      "title": "Nové prodej bytu 2+1 54 m² K Blahobytu, Pardubice - Zelené Předměstí Balkon výtah sklep 4 890 000 Kč",
+      "city": "Hradec Králové",
+      "title": "Nové prodej bytu 3+1 74 m² Bratří Štefanů, Hradec Králové - Slezské Předměstí Lodžie výtah 5 990 000 Kč",
       "desc": "",
-      "price": 4890000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-k-blahobytu/6b2ef702e535d566b80ba16f/",
+      "price": 5990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-bratri-stefanu/6b2ffc738956450e16096024/",
       "seller": "",
-      "id": "iDNES_a11930046e48d690604a1d33427a48a2",
-      "price_kc": "4 890 000"
+      "id": "iDNES_d308dbae449c8b5194ecbec98de3474e",
+      "price_kc": "5 990 000"
     }
   ]
 }
