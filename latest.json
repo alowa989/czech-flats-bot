@@ -1,28 +1,39 @@
 {
-  "updated": "27.12.2026 09:44",
+  "updated": "28.12.2026 10:22",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Praha",
-      "title": "Zlevněno prodej bytu 1+kk 36 m² Duchcovská, Praha 6 - Ruzyně PENB B 3 990 000 Kč",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 1+kk 32 m² Milady Horákové, Hradec Králové - Nový Hradec Králové 3 990 000 Kč",
       "desc": "",
       "price": 3990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-6-duchcovska/6abcc375be31a91c4307ed1d/",
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-milady-horakove/6ad75045b8ecd1eea90f6b04/",
       "seller": "",
-      "id": "iDNES_d18010327f58d606eaec47ae9c02609c",
+      "id": "iDNES_5c362512f6aec73987cc0b335e16aa24",
       "price_kc": "3 990 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "Nové prodej bytu 3+1 74 m² Bratří Štefanů, Hradec Králové - Slezské Předměstí Lodžie výtah 5 990 000 Kč",
+      "title": "prodej bytu 1+1 36 m² Gočárova třída, Hradec Králové - Pražské Předměstí Lodžie 4 260 000 Kč",
       "desc": "",
-      "price": 5990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-bratri-stefanu/6b2ffc738956450e16096024/",
+      "price": 4260000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-gocarova-trida/6aaf7d41b96423527d0e32a4/",
       "seller": "",
-      "id": "iDNES_d308dbae449c8b5194ecbec98de3474e",
-      "price_kc": "5 990 000"
+      "id": "iDNES_427c9d24e2db71fe0110656859657308",
+      "price_kc": "4 260 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "prodej bytu 2+1 65 m² třída Edvarda Beneše, Hradec Králové - Nový Hradec Králové Lodžie výtah sklep 5 860 000 Kč",
+      "desc": "",
+      "price": 5860000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-trida-edvarda-benese/6ae868b6d02672789006fcf5/",
+      "seller": "",
+      "id": "iDNES_5952159e8e04f844cfb5ac605fc71f2a",
+      "price_kc": "5 860 000"
     }
   ]
 }
