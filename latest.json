@@ -1,39 +1,39 @@
 {
-  "updated": "28.12.2026 10:22",
+  "updated": "29.12.2026 10:02",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "prodej bytu 1+kk 32 m² Milady Horákové, Hradec Králové - Nový Hradec Králové 3 990 000 Kč",
+      "title": "Nové prodej bytu 1+kk 35 m² Jana Masaryka, Hradec Králové - Nový Hradec Králové výtah 3 420 000 Kč",
       "desc": "",
-      "price": 3990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-milady-horakove/6ad75045b8ecd1eea90f6b04/",
+      "price": 3420000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-jana-masaryka/6b329ca09b4a16d8ab0848a6/",
       "seller": "",
-      "id": "iDNES_5c362512f6aec73987cc0b335e16aa24",
-      "price_kc": "3 990 000"
+      "id": "iDNES_5ddde4252e28a468f5d70c9c78f7d1c9",
+      "price_kc": "3 420 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "prodej bytu 1+1 36 m² Gočárova třída, Hradec Králové - Pražské Předměstí Lodžie 4 260 000 Kč",
+      "title": "Nové prodej bytu 3+1 62 m² Severní, Hradec Králové - Slezské Předměstí Lodžie výtah sklep 4 790 000 Kč",
       "desc": "",
-      "price": 4260000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-gocarova-trida/6aaf7d41b96423527d0e32a4/",
+      "price": 4790000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-severni/6b325f27a3ebd4c1d70a00c4/",
       "seller": "",
-      "id": "iDNES_427c9d24e2db71fe0110656859657308",
-      "price_kc": "4 260 000"
+      "id": "iDNES_4893f4d4783e71becdde947bb5a22729",
+      "price_kc": "4 790 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "prodej bytu 2+1 65 m² třída Edvarda Beneše, Hradec Králové - Nový Hradec Králové Lodžie výtah sklep 5 860 000 Kč",
+      "title": "prodej bytu 1+1 40 m² Sekaninova, Hradec Králové - Moravské Předměstí Lodžie výtah 5 200 000 Kč",
       "desc": "",
-      "price": 5860000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-trida-edvarda-benese/6ae868b6d02672789006fcf5/",
+      "price": 5200000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-sekaninova/6b183608772bf312a6019ed4/",
       "seller": "",
-      "id": "iDNES_5952159e8e04f844cfb5ac605fc71f2a",
-      "price_kc": "5 860 000"
+      "id": "iDNES_82c9674570d27f9222a965ffebccc34b",
+      "price_kc": "5 200 000"
     }
   ]
 }
