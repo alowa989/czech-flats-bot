@@ -1,72 +1,28 @@
 {
-  "updated": "30.12.2026 09:57",
+  "updated": "31.12.2026 10:00",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
-      "city": "Praha",
-      "title": "Zlevněno prodej bytu 1+kk 30 m² Elišky Přemyslovny, Praha 5 - Zbraslav Po rekonstrukci 3 980 000 Kč",
+      "city": "Hradec Králové",
+      "title": "Nové prodej bytu 3+1 74 m² Skupova, Hradec Králové sklep 4 990 000 Kč",
       "desc": "",
-      "price": 3980000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-16-elisky-premyslovny/69dc9b80b05b70100c040caa/",
+      "price": 4990000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-skupova/6b351de25133f075d10f051e/",
       "seller": "",
-      "id": "iDNES_59e956f33725f90963c883403c22926a",
-      "price_kc": "3 980 000"
+      "id": "iDNES_34bfad4e7a7014c995a310b034442dc8",
+      "price_kc": "4 990 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "Nové prodej bytu 2+1 54 m² Slezská, Hradec Králové - Slezské Předměstí 4 490 000 Kč",
+      "title": "Nové prodej bytu 2+1 53 m² Uhelná, Hradec Králové - Slezské Předměstí výtah 5 190 000 Kč",
       "desc": "",
-      "price": 4490000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-slezska/6b34053d74347d62a108e101/",
+      "price": 5190000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-uhelna/6b34fd272e76d275040cca85/",
       "seller": "",
-      "id": "iDNES_75e4174178c68623087d214e5439107f",
-      "price_kc": "4 490 000"
-    },
-    {
-      "source": "iDNES",
-      "city": "Pardubice",
-      "title": "Nové prodej bytu 1+1 40 m² Železničního pluku, Pardubice - Zelené Předměstí sklep 4 800 000 Kč",
-      "desc": "",
-      "price": 4800000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-zeleznicniho-pluku/6b34059fe6a5290a8c06ecf7/",
-      "seller": "",
-      "id": "iDNES_79a1cd3a01e892087cb046c55aa05919",
-      "price_kc": "4 800 000"
-    },
-    {
-      "source": "iDNES",
-      "city": "Praha",
-      "title": "prodej bytu 1+kk 25 m² Čestlická, Praha 10 - Strašnice Terasa 5 290 000 Kč",
-      "desc": "",
-      "price": 5290000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-10-cestlicka/6b12ca38b54051581a06ea7d/",
-      "seller": "",
-      "id": "iDNES_bead83c22f62eee9a6d1af6ee721a550",
-      "price_kc": "5 290 000"
-    },
-    {
-      "source": "iDNES",
-      "city": "Pardubice",
-      "title": "prodej bytu 2+1 49 m² Wolkerova, Pardubice - Zelené Předměstí Balkon sklep 5 490 000 Kč",
-      "desc": "",
-      "price": 5490000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/pardubice-wolkerova/6b22a6e4cf50c80b2800f8d2/",
-      "seller": "",
-      "id": "iDNES_19da422dfbd9e78e7794f033ae83c1a8",
-      "price_kc": "5 490 000"
-    },
-    {
-      "source": "iDNES",
-      "city": "Praha",
-      "title": "Nové prodej bytu 1+kk 31 m² Herlíkovická, Praha 9 - Kbely Balkon výtah sklep PENB B 5 690 000 Kč",
-      "desc": "",
-      "price": 5690000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-19-herlikovicka/6b34ae788cc6e478d70f5d0b/",
-      "seller": "",
-      "id": "iDNES_82bb3bc6459082bf7df8d827416a62cc",
-      "price_kc": "5 690 000"
+      "id": "iDNES_ace27748a167634713055b25e87edf5f",
+      "price_kc": "5 190 000"
     }
   ]
 }
