@@ -1,28 +1,50 @@
 {
-  "updated": "31.12.2026 10:00",
+  "updated": "01.01.2027 10:03",
   "max_price": 6000000,
   "items": [
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "Nové prodej bytu 3+1 74 m² Skupova, Hradec Králové sklep 4 990 000 Kč",
+      "title": "Zlevněno prodej bytu 1+1 42 m² K Sokolovně, Hradec Králové - Pouchov Lodžie výtah sklep 4 100 000 Kč",
       "desc": "",
-      "price": 4990000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-skupova/6b351de25133f075d10f051e/",
+      "price": 4100000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-k-sokolovne/6a610bfe117d71ea4b0646b3/",
       "seller": "",
-      "id": "iDNES_34bfad4e7a7014c995a310b034442dc8",
-      "price_kc": "4 990 000"
+      "id": "iDNES_1be579e77127f6efbd46360428e48cd9",
+      "price_kc": "4 100 000"
     },
     {
       "source": "iDNES",
       "city": "Hradec Králové",
-      "title": "Nové prodej bytu 2+1 53 m² Uhelná, Hradec Králové - Slezské Předměstí výtah 5 190 000 Kč",
+      "title": "prodej bytu 3+1 63 m² Severní, Hradec Králové - Slezské Předměstí Lodžie výtah sklep 5 490 000 Kč",
       "desc": "",
-      "price": 5190000,
-      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-uhelna/6b34fd272e76d275040cca85/",
+      "price": 5490000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-severni/6b08147f1272566d25005ae8/",
       "seller": "",
-      "id": "iDNES_ace27748a167634713055b25e87edf5f",
-      "price_kc": "5 190 000"
+      "id": "iDNES_6e074242067a67f3a4a99d2bedccf4f8",
+      "price_kc": "5 490 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Hradec Králové",
+      "title": "Nové prodej bytu 2+1 65 m² třída Edvarda Beneše, Hradec Králové - Nový Hradec Králové Lodžie výtah sklep 5 860 000 Kč",
+      "desc": "",
+      "price": 5860000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/hradec-kralove-trida-edvarda-benese/6b3619a7db372612df0aa03d/",
+      "seller": "",
+      "id": "iDNES_28cc847b491bd3cccb2765dc51d158e7",
+      "price_kc": "5 860 000"
+    },
+    {
+      "source": "iDNES",
+      "city": "Praha",
+      "title": "prodej bytu 1+1 34 m² Baranova, Praha 3 - Žižkov sklep 5 950 000 Kč",
+      "desc": "",
+      "price": 5950000,
+      "url": "https://reality.idnes.cz/detail/prodej/byt/praha-3-baranova/6b210434058a393cf609f29e/",
+      "seller": "",
+      "id": "iDNES_ec34b729ab3f473cfa2dedafe91ecb51",
+      "price_kc": "5 950 000"
     }
   ]
 }
